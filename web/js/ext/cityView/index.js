@@ -17,9 +17,10 @@ import { createBannerFocus } from "./bannerFocus.js";
 import { render, goToSection } from "./screen.js";
 import { icon } from "../../ui/icon.js";
 import { esc } from "../../format.js";
+import { versioned } from "../../app/assets.js";
 
 const MODE = "city";
-const CSS_HREF = new URL("../../../css/cityview.css", import.meta.url).href;
+const CSS_HREF = versioned(new URL("../../../css/cityview.css", import.meta.url).href);
 
 // The stylesheet, injected once; resolves when it has loaded (or after a short timeout), so a City View opened
 // from a link on page load never shows unstyled.

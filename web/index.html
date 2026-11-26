@@ -22,7 +22,52 @@
   <meta name="twitter:description" content="El territorio y la economía argentinos, dibujados como un mapa de estrategia, con datos públicos.">
   <meta name="twitter:image" content="">
   <meta name="twitter:image:alt" content="Mapa hexagonal de la Argentina con banderas de ciudades">
-  <link rel="stylesheet" href="css/style.css">
+  <!-- assets:head -->
+  <script type="importmap">{"imports":{"./js/app/api.js":"./js/app/api.js?v=530b9a41b0","./js/app/assets.js":"./js/app/assets.js?v=b6dba1ce4d","./js/app/help.js":"./js/app/help.js?v=363b9d2da7","./js/app/search.js":"./js/app/search.js?v=e78dcb571a","./js/app/share.js":"./js/app/share.js?v=864a3d78d4","./js/app/urlstate.js":"./js/app/urlstate.js?v=a418c5b721","./js/camera.js":"./js/camera.js?v=6621466c81","./js/color.js":"./js/color.js?v=1b53461b7c","./js/ext/advisors/core/charts.js":"./js/ext/advisors/core/charts.js?v=2c6632d142","./js/ext/advisors/core/data.js":"./js/ext/advisors/core/data.js?v=01aeb59258","./js/ext/advisors/core/emblems.js":"./js/ext/advisors/core/emblems.js?v=6e8890cff3","./js/ext/advisors/core/fmt.js":"./js/ext/advisors/core/fmt.js?v=72b53914e1","./js/ext/advisors/core/frame.js":"./js/ext/advisors/core/frame.js?v=2d63d006d9","./js/ext/advisors/core/lenses.js":"./js/ext/advisors/core/lenses.js?v=ff9ef78eef","./js/ext/advisors/core/link.js":"./js/ext/advisors/core/link.js?v=18b4e96404","./js/ext/advisors/core/scatter.js":"./js/ext/advisors/core/scatter.js?v=c5f5dfb26d","./js/ext/advisors/core/table.js":"./js/ext/advisors/core/table.js?v=4d49fe37ec","./js/ext/advisors/core/util.js":"./js/ext/advisors/core/util.js?v=9a3eadd35a","./js/ext/advisors/core/view.js":"./js/ext/advisors/core/view.js?v=8997d2a618","./js/ext/advisors/index.js":"./js/ext/advisors/index.js?v=f2dfcc2116","./js/ext/advisors/views/commerce.js":"./js/ext/advisors/views/commerce.js?v=fa48ffd312","./js/ext/advisors/views/culture.js":"./js/ext/advisors/views/culture.js?v=1a93ebb7b5","./js/ext/advisors/views/economy.js":"./js/ext/advisors/views/economy.js?v=80cf61406a","./js/ext/advisors/views/energy.js":"./js/ext/advisors/views/energy.js?v=188eb6261f","./js/ext/advisors/views/explorer.js":"./js/ext/advisors/views/explorer.js?v=88c37f002e","./js/ext/advisors/views/knowledge.js":"./js/ext/advisors/views/knowledge.js?v=745f2213ea","./js/ext/advisors/views/land.js":"./js/ext/advisors/views/land.js?v=045b1c54a2","./js/ext/advisors/views/military.js":"./js/ext/advisors/views/military.js?v=7e9be101ad","./js/ext/advisors/views/people.js":"./js/ext/advisors/views/people.js?v=b6aef7b1c9","./js/ext/advisors/views/prosperity.js":"./js/ext/advisors/views/prosperity.js?v=5e8c87cdc3","./js/ext/cityView/bannerFocus.js":"./js/ext/cityView/bannerFocus.js?v=a351af5f91","./js/ext/cityView/charts.js":"./js/ext/cityView/charts.js?v=b93f0fc0e3","./js/ext/cityView/citizens.js":"./js/ext/cityView/citizens.js?v=8819b77967","./js/ext/cityView/districts.js":"./js/ext/cityView/districts.js?v=63008838bb","./js/ext/cityView/figures.js":"./js/ext/cityView/figures.js?v=12a5494f82","./js/ext/cityView/fmt.js":"./js/ext/cityView/fmt.js?v=3627c2044c","./js/ext/cityView/index.js":"./js/ext/cityView/index.js?v=f090159976","./js/ext/cityView/mapLayer.js":"./js/ext/cityView/mapLayer.js?v=b072970eed","./js/ext/cityView/model.js":"./js/ext/cityView/model.js?v=0c87231949","./js/ext/cityView/screen.js":"./js/ext/cityView/screen.js?v=1a15ab9929","./js/ext/index.js":"./js/ext/index.js?v=9ddc364e92","./js/ext/layers/index.js":"./js/ext/layers/index.js?v=efdcc32c95","./js/ext/layers/layers.js":"./js/ext/layers/layers.js?v=f8837f2c93","./js/ext/layers/model.js":"./js/ext/layers/model.js?v=a163da0b00","./js/ext/layers/tips.js":"./js/ext/layers/tips.js?v=c6bbe4f9f4","./js/format.js":"./js/format.js?v=a39ce61577","./js/hex.js":"./js/hex.js?v=0a7e4af8d3","./js/icons.js":"./js/icons.js?v=1c541912e7","./js/main.js":"./js/main.js?v=4579538349","./js/render/art/city.js":"./js/render/art/city.js?v=575ec157a4","./js/render/art/improvements.js":"./js/render/art/improvements.js?v=bdcf36f94b","./js/render/art/lod.js":"./js/render/art/lod.js?v=662f0ff0ad","./js/render/art/people.js":"./js/render/art/people.js?v=47b9f62dad","./js/render/art/sites.js":"./js/render/art/sites.js?v=2dc80da657","./js/render/art/sprites.js":"./js/render/art/sprites.js?v=8f89f742d5","./js/render/art/terrain.js":"./js/render/art/terrain.js?v=e63c4f9f76","./js/render/art/water.js":"./js/render/art/water.js?v=0b6c23970b","./js/render/banners.js":"./js/render/banners.js?v=b1c1408b85","./js/render/map.js":"./js/render/map.js?v=d8b3be29e6","./js/render/overlays.js":"./js/render/overlays.js?v=94f2d5cecc","./js/render/snapshot.js":"./js/render/snapshot.js?v=7160287d01","./js/terrain.js":"./js/terrain.js?v=181026c9f8","./js/ui/cityPanel.js":"./js/ui/cityPanel.js?v=fea5231f38","./js/ui/icon.js":"./js/ui/icon.js?v=782e994954","./js/ui/infoPanel.js":"./js/ui/infoPanel.js?v=573bd2c6d5","./js/ui/lenses.js":"./js/ui/lenses.js?v=f945049d16","./js/ui/minimap.js":"./js/ui/minimap.js?v=ab940bccb5","./js/ui/pedia.js":"./js/ui/pedia.js?v=aba4be0c4d","./js/ui/statePanel.js":"./js/ui/statePanel.js?v=477436a347","./js/ui/tooltip.js":"./js/ui/tooltip.js?v=7bc22d299a","./js/ui/topbar.js":"./js/ui/topbar.js?v=f2c8836825","./js/ui/yieldReport.js":"./js/ui/yieldReport.js?v=45f5dbc59a","./js/world.js":"./js/world.js?v=5bc154b555"}}</script>
+  <script type="application/json" id="asset-versions">{"files":{"css/advisors.css":"ca332b1ae9","css/cityview.css":"66b3baf4da","css/style.css":"6b22fcbfc4","data/cities.json":"ee489ddfe6","data/counties.json":"4f383cd63e","data/districts.json":"2cb73d9a33","data/infrastructure.json":"0e9be59531","data/lenses.json":"005938bb62","data/nation.json":"4f212262d2","data/resources.json":"d3e9244dea","data/sources.json":"7b3f2e07d8","data/states.json":"cc627e2773","data/wonders.json":"ed3c8b8dbd","data/world.json":"0a9336bac6"}}</script>
+  <link rel="stylesheet" href="css/style.css?v=6b22fcbfc4">
+  <!-- /assets:head -->
+  <style id="boot-css">
+    /* Loading and error screen. Inline, so it works even when css/style.css or the scripts fail. */
+    #loading {
+      position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: #0c2238;
+      background-image: radial-gradient(ellipse at 50% 42%, rgba(201,164,92,.10), transparent 58%);
+      color: #ecd08e; font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+      transition: opacity .35s ease;
+    }
+    #loading.ld-out { opacity: 0; pointer-events: none; }
+    #loading .ld-card { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 32px; max-width: 460px; text-align: center; }
+    #loading .ld-mark { width: 112px; height: 112px; overflow: visible; }
+    #loading .ld-hex { fill: none; stroke: #c9a45c; stroke-width: 2.5; stroke-linejoin: round; transform-origin: 60px 60px; animation: ld-pulse 2.4s ease-in-out infinite; }
+    #loading .ld-hex2 { fill: rgba(201,164,92,.06); stroke: rgba(236,208,142,.35); stroke-width: 1; }
+    #loading .ld-rose { transform-origin: 60px 60px; animation: ld-spin 9s linear infinite; }
+    #loading .ld-rose path { fill: #ecd08e; }
+    #loading .ld-rose path.dim { fill: #8a6d35; }
+    #loading .ld-rose circle { fill: #0c2238; stroke: #ecd08e; stroke-width: 1.5; }
+    #loading .ld-ticks { stroke: rgba(236,208,142,.55); stroke-width: 1.2; }
+    #loading .ld-title { margin: 0; font-size: 20px; letter-spacing: .2em; text-transform: uppercase; }
+    #loading .ld-bar { width: 220px; height: 3px; background: rgba(201,164,92,.18); border-radius: 2px; overflow: hidden; }
+    #loading .ld-bar i { display: block; height: 100%; background: linear-gradient(90deg, #c9a45c, #ecd08e); transform: scaleX(0); transform-origin: left; transition: transform .3s ease; }
+    #loading .ld-step { margin: -8px 0 0; min-height: 1.2em; font-size: 12px; letter-spacing: .12em; color: #b9ab88; }
+    #loading .ld-err { margin: 0; font-size: 22px; letter-spacing: .04em; }
+    #loading .ld-hint { margin: 0; font-size: 14px; line-height: 1.5; color: #d8ccaa; }
+    #loading .ld-detail { margin: 0; font: 11px/1.4 ui-monospace, Menlo, Consolas, monospace; color: #8f8670; word-break: break-word; }
+    #loading .ld-retry {
+      margin-top: 4px; padding: 9px 26px; font: 14px "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: .16em; text-transform: uppercase;
+      color: #1a1208; background: linear-gradient(#ecd08e, #c9a45c); border: 1px solid #f6e3b0; border-radius: 3px; cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0,0,0,.4);
+    }
+    #loading .ld-retry:hover { filter: brightness(1.08); }
+    #loading .ld-retry:focus-visible { outline: 2px solid #ecd08e; outline-offset: 3px; }
+    #loading.ld-failed .ld-hex { stroke: #c96a4f; animation: none; }
+    #loading.ld-failed .ld-rose { animation: none; opacity: .45; }
+    @keyframes ld-spin { to { transform: rotate(360deg); } }
+    @keyframes ld-pulse { 0%, 100% { opacity: .55; transform: scale(.97); } 50% { opacity: 1; transform: scale(1.03); } }
+    @media (prefers-reduced-motion: reduce) {
+      #loading .ld-hex, #loading .ld-rose { animation: none; }
+      #loading .ld-bar i, #loading { transition: none; }
+    }
+  </style>
 </head>
 <body>
   <header id="topbar">
@@ -79,7 +124,101 @@
     <div class="help-card panel" role="dialog" aria-modal="true" aria-labelledby="help-title"></div>
   </div>
 
-  <div id="loading">Relevando el territorio…</div>
-  <script type="module" src="js/main.js"></script>
+  <div id="loading" role="status" aria-live="polite">
+    <div class="ld-card">
+      <svg class="ld-mark" viewBox="0 0 120 120" aria-hidden="true">
+        <polygon class="ld-hex2" points="60,14 99.8,37 99.8,83 60,106 20.2,83 20.2,37"/>
+        <polygon class="ld-hex" points="60,4 108.5,32 108.5,88 60,116 11.5,88 11.5,32"/>
+        <g class="ld-ticks"><path d="M60 18v6M60 96v6M18 60h6M96 60h6"/></g>
+        <g class="ld-rose">
+          <path d="M60 24 L66 60 L54 60 Z"/><path class="dim" d="M60 96 L54 60 L66 60 Z"/>
+          <path class="dim" d="M24 60 L60 54 L60 66 Z"/><path class="dim" d="M96 60 L60 66 L60 54 Z"/>
+          <path class="dim" d="M41 41 L62 58 L58 62 Z" opacity=".7"/><path class="dim" d="M79 79 L58 62 L62 58 Z" opacity=".7"/>
+          <path class="dim" d="M79 41 L62 62 L58 58 Z" opacity=".7"/><path class="dim" d="M41 79 L58 58 L62 62 Z" opacity=".7"/>
+          <circle cx="60" cy="60" r="4.5"/>
+        </g>
+      </svg>
+      <p class="ld-title">Relevando el territorio…</p>
+      <div class="ld-bar" role="progressbar" aria-label="Carga del mapa" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+      <p class="ld-step">Preparando el mapa…</p>
+    </div>
+  </div>
+  <script>
+    // Startup watchdog (classic script, so it runs even when the module graph cannot load). main.js reports
+    // progress through window.__boot; any startup error, a failed script download, or 20 s without progress
+    // replaces the loader with an error message and a "Reintentar" button.
+    (function () {
+      var LIMIT = 20000;
+      var el = document.getElementById("loading");
+      var total = 0, got = 0, timer = 0, finished = false;
+      var q = function (s) { return el && el.querySelector(s); };
+      function arm() {
+        clearTimeout(timer);
+        timer = setTimeout(function () { fail(new Error("Pasaron 20 segundos sin respuesta del servidor.")); }, LIMIT);
+      }
+      function step(t) { var s = q(".ld-step"); if (s) s.textContent = t; }
+      function bar() {
+        var b = q(".ld-bar i"), pb = q(".ld-bar"), f = total ? Math.min(1, got / total) : 0;
+        if (b) b.style.transform = "scaleX(" + f + ")";
+        if (pb) pb.setAttribute("aria-valuenow", String(Math.round(f * 100)));
+      }
+      function onError(e) { fail(e && (e.error || e.message) ? (e.error || new Error(e.message)) : new Error("Error de carga.")); }
+      function onRejection(e) { fail(e && e.reason ? e.reason : new Error("Error de carga.")); }
+      function stop() {
+        finished = true;
+        clearTimeout(timer);
+        window.removeEventListener("error", onError);
+        window.removeEventListener("unhandledrejection", onRejection);
+      }
+      function retry() {
+        var u = new URL(location.href);
+        u.searchParams.set("v", String(Date.now()));
+        location.replace(u.href);
+      }
+      function fail(err) {
+        if (finished || !el) return;
+        stop();
+        try { console.error("[argenciv] startup failed:", err); } catch (_) {}
+        el.classList.add("ld-failed");
+        el.setAttribute("role", "alert");
+        var card = q(".ld-card"), mark = q(".ld-mark");
+        card.textContent = "";
+        if (mark) card.appendChild(mark);
+        var add = function (tag, cls, text) { var n = document.createElement(tag); n.className = cls; n.textContent = text; card.appendChild(n); return n; };
+        add("p", "ld-err", "No pudimos cargar el mapa.");
+        add("p", "ld-hint", "Puede ser la conexión o una versión vieja guardada en el navegador. Reintentá: se descarga todo de nuevo.");
+        var msg = err && err.message ? String(err.message) : String(err || "");
+        if (msg) add("p", "ld-detail", "Detalle: " + msg.slice(0, 240));
+        var b = add("button", "ld-retry", "Reintentar");
+        b.type = "button";
+        b.onclick = retry;
+        b.focus();
+      }
+      window.__boot = {
+        expect: function (n) { total += n; bar(); arm(); },
+        got: function (name) { got += 1; bar(); step(name + " · " + got + " de " + total); arm(); },
+        step: function (t) { step(t); arm(); },
+        done: function () {
+          if (finished) return;
+          stop();
+          got = total; bar();
+          el.classList.add("ld-out");
+          // Drop the cache-busting ?v= that "Reintentar" adds, so shared links stay clean.
+          try {
+            var u = new URL(location.href);
+            if (u.searchParams.has("v")) { u.searchParams.delete("v"); history.replaceState(history.state, "", u.href); }
+          } catch (_) {}
+          setTimeout(function () { el.remove(); }, 380);
+        },
+        fail: fail,
+      };
+      window.addEventListener("error", onError);
+      window.addEventListener("unhandledrejection", onRejection);
+      arm();
+    })();
+  </script>
+  <!-- assets:main -->
+  <script type="module" src="js/main.js?v=4579538349" onerror="window.__boot && __boot.fail(new Error('No se pudo descargar js/main.js.'))"></script>
+  <!-- /assets:main -->
 </body>
 </html>

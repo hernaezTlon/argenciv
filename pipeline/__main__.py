@@ -5,6 +5,7 @@
   build   [builder ...]  interim → web/data/*.json, in dependency order. Up-to-date
                          builders are skipped (--force rebuilds); --deps also runs
                          the upstream builders of the named ones
+  stamp                  version the js/css/data URLs in web/index.html (build does this too)
   check                  validate web/data/*.json and print a data-quality report
   all                    fetch + process + build everything, then check
   list                   show sources and builders
@@ -142,6 +143,9 @@ def cmd_build(names, force=False, with_deps=False, builders=None):
         print(f"[build] {name}")
         mod.build()
         print(f"    done in {time.time() - t:.1f}s")
+    from .stamp import stamp
+
+    stamp()  # version the asset URLs in index.html (see pipeline/stamp.py)
 
 
 def cmd_check() -> int:
@@ -168,7 +172,7 @@ def cmd_serve(port=8765):
 
 def main(argv=None):
     p = argparse.ArgumentParser(prog="pipeline", description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    p.add_argument("command", choices=["fetch", "process", "build", "check", "all", "list", "serve", "package"])
+    p.add_argument("command", choices=["fetch", "process", "build", "stamp", "check", "all", "list", "serve", "package"])
     p.add_argument("names", nargs="*")
     p.add_argument("--force", action="store_true", help="fetch: re-download even if cached; build: rebuild even if up to date")
     p.add_argument("--deps", action="store_true", help="build: also run upstream builders of the named ones")
@@ -182,6 +186,10 @@ def main(argv=None):
         cmd_process(a.names)
     elif a.command == "build":
         cmd_build(a.names, a.force, a.deps)
+    elif a.command == "stamp":
+        from .stamp import stamp
+
+        stamp()
     elif a.command == "check":
         sys.exit(cmd_check())
     elif a.command == "all":

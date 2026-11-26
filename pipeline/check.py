@@ -1019,7 +1019,25 @@ def run(web_dir: Path = WEB_DATA, interim_dir: Path = INTERIM, quiet: bool = Fal
                        else "states", states)
     quality_rivers(r, ctx)
     run_builder_checks(r, web_dir, builder_checks_)
+    check_stamp(r, web_dir)
     return r
+
+
+def check_stamp(r: Report, web_dir: Path) -> None:
+    """index.html must carry the current asset versions (pipeline/stamp.py), or browsers could mix deploys."""
+    if web_dir != WEB_DATA:
+        return
+    from . import stamp
+
+    try:
+        ok = stamp.is_current()
+    except Exception as exc:
+        r.fail(f"index.html asset versions: {exc}")
+        return
+    if ok:
+        r.ok("index.html asset versions match js/, css/ and data/")
+    else:
+        r.fail("index.html asset versions are stale: run `python -m pipeline stamp`")
 
 
 def main(web_dir: Path = WEB_DATA, interim_dir: Path = INTERIM) -> int:

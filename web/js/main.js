@@ -19,18 +19,32 @@ import { resourceFilterSig, layerActive, layerError, Z as LAYER_Z } from "./rend
 import { installExtensions } from "./ext/index.js";
 import { initShare } from "./app/share.js";
 import { initHelp } from "./app/help.js";
+import { published, versioned } from "./app/assets.js";
 
 const { drawStatic, drawOverlay, OCEAN_BG } = mapRender;
 
+// Startup files, shown on the loading screen as they arrive (window.__boot lives in index.html).
+const BOOT_NAMES = { world: "Terreno", cities: "Ciudades", nation: "País", lenses: "Lentes", sources: "Fuentes", resources: "Recursos", states: "Provincias" };
+const boot = () => window.__boot || null;
+
 async function loadJSON(name, optional = false) {
+  const path = `data/${name}.json`;
+  // Optional files the build did not publish (index.html lists every data file) are not requested at all.
+  if (optional && !published(path)) return null;
   try {
-    const r = await fetch(`data/${name}.json`);
-    if (!r.ok) throw new Error(`data/${name}.json: HTTP ${r.status}`);
+    const r = await fetch(versioned(path));
+    if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
     return await r.json();
   } catch (err) {
     if (optional) return null;
     throw err;
   }
+}
+
+async function loadStartup(name, optional = false) {
+  const d = await loadJSON(name, optional);
+  boot()?.got(BOOT_NAMES[name] || name);
+  return d;
 }
 
 // Optional data files (docs/DATA_CONTRACTS.md). Small map-layer files are fetched right after the first frame; the
@@ -50,10 +64,12 @@ const SELECT_ANIM_MS = 33; // ~30 fps while a state's border highlight animates
 const isMobile = () => matchMedia("(max-width: 700px)").matches;
 
 async function main() {
+  boot()?.expect(7);
   const [world, cities, nation, lenses, sources, resources, statesData] = await Promise.all([
-    loadJSON("world"), loadJSON("cities"), loadJSON("nation"),
-    loadJSON("lenses", true), loadJSON("sources", true), loadJSON("resources", true), loadJSON("states", true),
+    loadStartup("world"), loadStartup("cities"), loadStartup("nation"),
+    loadStartup("lenses", true), loadStartup("sources", true), loadStartup("resources", true), loadStartup("states", true),
   ]);
+  boot()?.step("Dibujando el mapa…");
   const lensFile = lenses && Array.isArray(lenses.lenses) ? lenses : { vintage: "", groups: [], lenses: [] };
   const w = prepareWorld(world, cities, { resources });
   const state = {
@@ -1259,7 +1275,8 @@ async function main() {
   setLens(null);
   dock.render(null, null);
   url.applyCurrent(true); // after the home fit, so "at" zoom is relative to it
-  document.getElementById("loading").remove();
+  if (boot()) boot().done();
+  else document.getElementById("loading")?.remove();
   // Small optional map-layer files load once the first frame is on screen (extensions can await app.loadData).
   // (A timer backs up the frame callback, which never fires while the page is in a background tab.)
   let eagerKicked = false;
@@ -1272,8 +1289,9 @@ async function main() {
 
 main().catch((err) => {
   console.error(err);
+  if (boot()) return boot().fail(err);
   const el = document.getElementById("loading");
   if (!el) return;
   el.classList.add("error");
-  el.textContent = `Could not load the map data (${err.message}). Run "uv run python -m pipeline all" and serve web/ over HTTP.`;
+  el.textContent = `No pudimos cargar el mapa (${err.message}).`;
 });

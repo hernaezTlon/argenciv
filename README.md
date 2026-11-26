@@ -90,6 +90,8 @@ gh repo create hernaezTlon/argenciv --public --source=. --remote=github --push \
 
 The site is static. `web/` is the whole deploy: `index.html`, `css/`, `js/` and `data/`. Paths are relative, so it is served from the root of `https://argenciv.atlas-carry.com/`. There is no Node build and no `package.json`.
 
+Every `js/`, `css/` and `data/` URL carries `?v=<content hash>`: `index.html` (served `no-cache`) holds an import map for the modules and a version list for the CSS and data files. `python3 -m pipeline build` rewrites them at the end of each build; after editing JS or CSS by hand, run `python3 -m pipeline stamp` before deploying (`check` fails when they are stale). This keeps a browser from mixing modules from two deploys, which used to leave the page stuck on the loading screen. The loading screen itself and its error state (with a "Reintentar" button) are inline in `index.html`.
+
 In the Cloudflare dashboard, Workers & Pages → Create → Pages → Connect to Git → `hernaezTlon/argenciv`:
 
 | Setting | Value |

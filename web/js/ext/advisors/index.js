@@ -12,6 +12,7 @@ import { emblem } from "./core/emblems.js";
 import { frameNation } from "./core/frame.js";
 import { esc, el } from "./core/util.js";
 import { icon } from "../../ui/icon.js";
+import { versioned } from "../../app/assets.js";
 
 export const ADVISORS = [
   { id: "energy", name: "Energía y recursos", role: "Ministro de Energía", color: "#d98a2b", dark: "#3a1f08", blurb: "De dónde sale la energía y qué hay bajo tierra.", load: () => import("./views/energy.js") },
@@ -46,7 +47,7 @@ function injectCss() {
   const l = document.createElement("link");
   l.id = "advisors-css";
   l.rel = "stylesheet";
-  l.href = new URL("../../../css/advisors.css", import.meta.url).href;
+  l.href = versioned(new URL("../../../css/advisors.css", import.meta.url).href);
   document.head.appendChild(l);
 }
 

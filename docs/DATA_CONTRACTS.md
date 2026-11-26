@@ -328,6 +328,8 @@ a `check(web_dir)` (see Pipeline conventions). Shared rules:
   and the Almanac can quote them.
 * **Loading** (browser): `infrastructure`, `military`, `wonders`, `trade` load eagerly right after the first frame (keep
   each **under ~300 kB**); `citizens`, `districts`, `disasters` load on demand with `app.loadData(name)`.
+  An optional file that the build did not write is not requested at all (index.html lists every published data file,
+  see `pipeline/stamp.py`); `military` and `trade` are not built for Argentina, so they load as `null`.
 
 ### citizens.json (lazy)
 
