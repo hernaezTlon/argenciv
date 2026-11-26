@@ -1,0 +1,447 @@
+{
+ "compiled": "2026-11-26",
+ "notice": "Estimaciones y proyecciones de terceros y PBG de las oficinas provinciales, citados con atribución. No son series oficiales nacionales y no se mezclan con ellas.",
+ "series": [
+  {
+   "id": "aranguiz_2026",
+   "group": "private",
+   "lens": true,
+   "label": "Actividad ene–sep 2026 (Aranguiz)",
+   "short": "Índice de actividad provincial, ene–sep 2026 vs. ene–sep 2025",
+   "institution": "Joaquín E. Aranguiz (economista de la Fundación Libertad)",
+   "published": "2026-11-01",
+   "period": "enero–septiembre 2026 contra el mismo período de 2025",
+   "kind": "estimación",
+   "unit": "% interanual",
+   "method": "Índice de unas 15 series provinciales (electricidad no residencial, ventas en supermercados, empleo privado registrado SIPA, patentamientos, transferencias de usados, combustibles, gas, producción minera, energética y agrícola), con fuentes INDEC, BCRA, CAMMESA, ENARGAS, DNRPA y secretarías nacionales. Agosto y septiembre son proyecciones del autor.",
+   "source_url": "https://www.fenix951.com.ar/noticia.php?id=358831",
+   "source_note": "Cifras tomadas de la nota de Fénix (1 de noviembre de 2026) que difunde el informe; no se encontró el informe original publicado.",
+   "nation": -0.2,
+   "values": {
+    "58": {
+     "v": 10.9
+    },
+    "22": {
+     "v": 3.3
+    },
+    "26": {
+     "v": 2.9
+    },
+    "62": {
+     "v": 2.2
+    },
+    "38": {
+     "v": 1.9
+    },
+    "82": {
+     "v": 1.6
+    },
+    "14": {
+     "v": 1.5
+    },
+    "74": {
+     "v": 1.5
+    },
+    "10": {
+     "v": 1.4
+    },
+    "70": {
+     "v": 1.4
+    },
+    "86": {
+     "v": 0.7
+    },
+    "06": {
+     "v": -0.7
+    },
+    "30": {
+     "v": -0.8
+    },
+    "66": {
+     "v": -0.8
+    },
+    "02": {
+     "v": -1.2
+    },
+    "34": {
+     "v": -3.2
+    },
+    "50": {
+     "v": -3.2
+    },
+    "90": {
+     "v": -3.6
+    },
+    "18": {
+     "v": -4.9
+    },
+    "42": {
+     "v": -4.9
+    },
+    "54": {
+     "v": -5.2
+    },
+    "78": {
+     "v": -6.7
+    },
+    "46": {
+     "v": -7.7
+    },
+    "94": {
+     "v": -9.0
+    }
+   }
+  },
+  {
+   "id": "iiep_jul26",
+   "group": "private",
+   "lens": true,
+   "label": "Actividad jul 2026 vs. jun 2022 (IIEP UBA–CONICET, aprox.)",
+   "short": "Variación estimada de la actividad, junio de 2022 a julio de 2026",
+   "institution": "IIEP (UBA–CONICET), Informe de coyuntura macroeconómica N.º 18",
+   "published": "2026-10-07",
+   "period": "julio 2026 contra junio 2022 (pico previo del EMAE), sin estacionalidad",
+   "kind": "estimación",
+   "unit": "% acumulado",
+   "method": "EMAE por rama (INDEC, desestacionalizado por el IIEP) ponderado por la distribución provincial del empleo privado registrado por rama (SIPA); excluye administración pública. Los valores son lecturas del Gráfico 3 del informe, redondeadas a 0,1 punto: aproximados, con un error de unas ±0,3 pp. Buenos Aires figura en dos partes (conurbano y resto), sin total provincial.",
+   "source_url": "https://economicas.uba.ar/iiep/una-economia-nuevamente-en-recesion-sin-shock-externo-ni-devaluacion/",
+   "source_note": "El IIEP publica el gráfico, no la tabla.",
+   "approx": true,
+   "nation": null,
+   "values": {
+    "78": {
+     "v": 20.4
+    },
+    "58": {
+     "v": 14.8
+    },
+    "26": {
+     "v": 11.0
+    },
+    "62": {
+     "v": 1.8
+    },
+    "38": {
+     "v": 1.1
+    },
+    "66": {
+     "v": 1.0
+    },
+    "70": {
+     "v": 0.4
+    },
+    "02": {
+     "v": -0.5
+    },
+    "90": {
+     "v": -0.7
+    },
+    "50": {
+     "v": -1.3
+    },
+    "10": {
+     "v": -1.8
+    },
+    "42": {
+     "v": -2.1
+    },
+    "18": {
+     "v": -2.9
+    },
+    "22": {
+     "v": -3.0
+    },
+    "94": {
+     "v": -3.4
+    },
+    "86": {
+     "v": -3.7
+    },
+    "30": {
+     "v": -3.8
+    },
+    "46": {
+     "v": -4.1
+    },
+    "14": {
+     "v": -4.1
+    },
+    "54": {
+     "v": -4.4
+    },
+    "34": {
+     "v": -4.7
+    },
+    "82": {
+     "v": -5.3
+    },
+    "74": {
+     "v": -5.8
+    },
+    "06": {
+     "v": null,
+     "note": "Conurbano ≈ −6,6%; resto de la provincia ≈ −3,5% (el IIEP no publica el total)"
+    }
+   }
+  },
+  {
+   "id": "equilibra_2225",
+   "group": "private",
+   "lens": true,
+   "label": "PBG 2025 vs. 2022 (Equilibra)",
+   "short": "Variación del PBG entre 2022 y 2025",
+   "institution": "Equilibra (consultora dirigida por Martín Rapetti)",
+   "published": "2026-05-08",
+   "period": "2025 contra 2022, a precios constantes",
+   "kind": "estimación",
+   "unit": "% acumulado",
+   "method": "Serie provincial de CEPAL–MECON (52 subsectores) hasta 2024 y estimación propia de Equilibra para 2025. Total país +0,5% (PIB INDEC).",
+   "source_url": "https://www.ambito.com/economia/la-disparidad-sectorial-y-su-correlato-federal-neuquen-la-cabeza-solo-9-provincias-crecieron-frente-2022-n6274814",
+   "source_note": "Cifras de la nota de Ámbito (8 de mayo de 2026); Salta (+2,9%) según La Voz del Neuquén. Chequeado (26 de mayo de 2026) cita otra versión con Neuquén +36,9%, Tierra del Fuego −15,3% y Formosa −13,1%. No se encontró el informe original publicado.",
+   "nation": 0.5,
+   "values": {
+    "58": {
+     "v": 31.7
+    },
+    "02": {
+     "v": 3.4
+    },
+    "66": {
+     "v": 2.9
+    },
+    "10": {
+     "v": 2.7
+    },
+    "82": {
+     "v": 2.6
+    },
+    "62": {
+     "v": 2.4
+    },
+    "50": {
+     "v": 2.0
+    },
+    "70": {
+     "v": 0.9
+    },
+    "14": {
+     "v": 0.5
+    },
+    "30": {
+     "v": -0.6
+    },
+    "42": {
+     "v": -0.8
+    },
+    "18": {
+     "v": -0.8
+    },
+    "26": {
+     "v": -1.8
+    },
+    "78": {
+     "v": -1.9
+    },
+    "06": {
+     "v": -2.5
+    },
+    "90": {
+     "v": -3.8
+    },
+    "38": {
+     "v": -4.3
+    },
+    "54": {
+     "v": -4.5
+    },
+    "46": {
+     "v": -5.2
+    },
+    "22": {
+     "v": -6.0
+    },
+    "74": {
+     "v": -8.7
+    },
+    "86": {
+     "v": -12.1
+    },
+    "34": {
+     "v": -13.0
+    },
+    "94": {
+     "v": -13.7
+    }
+   }
+  },
+  {
+   "id": "fmya_dic23",
+   "group": "private",
+   "lens": false,
+   "label": "Actividad desde dic. 2023 (FMyA)",
+   "short": "Indicador provincial de actividad, diciembre de 2023 a 2026",
+   "institution": "FMyA (Fernando Marull)",
+   "published": "2026-11-16",
+   "period": "desde diciembre de 2023",
+   "kind": "estimación",
+   "unit": "% acumulado",
+   "method": "Indicador propio con construcción, combustibles, empleo, patentamientos, salarios, supermercados y recaudación. Solo se publicaron cifras de dos provincias; Santa Cruz y Misiones figuran con caídas «superiores al 14%» sin valor exacto.",
+   "source_url": "https://www.lanacion.com.ar/economia/la-argentina-a-dos-velocidades-que-provincias-ganan-y-cuales-pierden-en-la-era-milei-nid16112026/",
+   "source_note": "Cifras de la nota de La Nación (16 de noviembre de 2026).",
+   "nation": null,
+   "values": {
+    "58": {
+     "v": 8.5
+    },
+    "62": {
+     "v": 4.1
+    },
+    "78": {
+     "v": null,
+     "note": "caída superior al 14% (sin valor exacto)"
+    },
+    "54": {
+     "v": null,
+     "note": "caída superior al 14% (sin valor exacto)"
+    }
+   }
+  },
+  {
+   "id": "local_2026",
+   "group": "local",
+   "lens": false,
+   "label": "Actividad 2026, indicador local",
+   "short": "Indicadores de actividad de la propia provincia",
+   "institution": "Varias (ver cada provincia)",
+   "published": "2026-11-26",
+   "period": "último dato de 2026",
+   "kind": "estimación",
+   "unit": "% interanual",
+   "method": "Cada valor es un indicador distinto, de un organismo o institución de la provincia; no son comparables entre sí.",
+   "source_url": null,
+   "nation": null,
+   "values": {
+    "02": {
+     "v": 0.6,
+     "period": "1.er semestre 2026",
+     "src": "IDECBA (oficial), PGB trimestral",
+     "kind": "oficial provincial",
+     "url": "https://www.estadisticaciudad.gob.ar/eyc/wp-content/uploads/2026/09/ir_2026_2061.pdf"
+    },
+    "14": {
+     "v": -4.3,
+     "period": "3.er trimestre 2026",
+     "src": "IEF, Facultad de Ciencias Económicas (UNC), Índice de Actividad Económica de Córdoba",
+     "kind": "estimación universitaria",
+     "url": "https://www.puntoapunto.com.ar/cordoba-entro-en-recesion-tecnica-su-economia-cayo-19-y-17-en-dos-trimestres-consecutivos-segun-la-unc"
+    },
+    "82": {
+     "v": -0.8,
+     "period": "agosto 2026",
+     "src": "Bolsa de Comercio de Santa Fe, ICA-SFE",
+     "kind": "estimación privada",
+     "url": "https://dosflorines.com.ar/la-caida-de-los-salarios-del-mercado-laboral-y-el-consumo-estancan-la-economia-de-santa-fe/"
+    }
+   }
+  },
+  {
+   "id": "proy_2026",
+   "group": "projection",
+   "lens": false,
+   "label": "Proyección de crecimiento 2026",
+   "short": "Proyecciones publicadas del PBG 2026",
+   "institution": "Varias (ver cada provincia)",
+   "published": "2025-12-15",
+   "period": "2026",
+   "kind": "proyección",
+   "unit": "% anual",
+   "method": "Proyecciones publicadas antes o durante 2026. El valor del país es el promedio del Relevamiento de Expectativas de Mercado del BCRA de octubre de 2026 (PIB 2026 vs. 2025).",
+   "source_url": "https://www.bcra.gob.ar/publicaciones/relevamiento-de-expectativas-de-mercado-rem-octubre-de-2026/",
+   "nation": 0.7,
+   "nation_src": "BCRA, REM octubre 2026 (publicado el 5 de noviembre de 2026)",
+   "values": {
+    "70": {
+     "v": 5.25,
+     "text": "+5% a +5,5%",
+     "period": "2026",
+     "src": "Ministerio de Economía, Finanzas y Hacienda de San Juan, Presupuesto 2026 (presentado el 15 de diciembre de 2025); estimación para 2025: +4% a +4,5% según el EMAE San Juan",
+     "kind": "proyección oficial provincial",
+     "url": "https://diputadossanjuan.gob.ar/cuerpo-legislativo/sesiones/756-sesiones-periodo-2025/12239-el-ministro-de-economia-finanzas-y-hacienda-presento-el-presupuesto-provincial-2026"
+    }
+   }
+  },
+  {
+   "id": "pbg_oficial",
+   "group": "official",
+   "lens": true,
+   "label": "PBG oficial de la provincia, último año (no comparable)",
+   "short": "PBG publicado por la oficina de estadística de cada provincia",
+   "institution": "Direcciones e institutos provinciales de estadística",
+   "published": "2026-11-26",
+   "period": "último año publicado (2024 o 2025)",
+   "kind": "oficial provincial",
+   "unit": "% vs. año anterior",
+   "method": "Variación real del último año que publicó cada oficina provincial. Cada provincia usa su propia metodología, año base y criterio de valuación, por eso no son comparables entre sí ni con la serie de CEPAL. Córdoba (2025), Chaco, Salta (2023) y otras publican PBG, pero no se pudo leer el valor desde la fuente original; Neuquén y Río Negro llegan a 2021–2022 y San Juan a 2018.",
+   "source_url": "https://www.responsabilidadfiscal.gob.ar/producto-bruto-geografico-pbg/",
+   "nation": 4.4,
+   "nation_src": "INDEC, PIB 2025",
+   "values": {
+    "06": {
+     "v": 4.2,
+     "year": 2025,
+     "src": "Dirección Provincial de Estadística (PBA), PBG a precios de 2004, 2004–2025 (CC BY 4.0)",
+     "url": "https://datos.estadistica.ec.gba.gov.ar/dataset/producto-bruto-geografico",
+     "note": "PBG a precios de mercado: 263.668 vs. 253.088 millones de pesos de 2004; 2025 preliminar"
+    },
+    "02": {
+     "v": 4.4,
+     "year": 2025,
+     "src": "IDECBA, PGB trimestral (acumulado 2025, preliminar)",
+     "url": "https://www.estadisticaciudad.gob.ar/eyc/wp-content/uploads/2026/09/ir_2026_2061.pdf"
+    },
+    "50": {
+     "v": 3.8,
+     "year": 2025,
+     "src": "DEIE Mendoza, PBG 2025 (informe de septiembre de 2026)",
+     "url": "https://prensa.mendoza.gob.ar/pbg-la-economia-de-mendoza-crecio-38-en-2025-impulsada-por-la-industria-el-comercio-y-los-creditos/"
+    },
+    "82": {
+     "v": 5.5,
+     "year": 2025,
+     "src": "IPEC Santa Fe, estimaciones provisorias del PBG 2025 (noviembre de 2026)",
+     "url": "https://www.santafe.gob.ar/ms/wp-content/uploads/sites/24/2026/11/PBGSF-2025-Est.-Prov.pdf"
+    },
+    "90": {
+     "v": 4.8,
+     "year": 2025,
+     "src": "Dirección de Estadística de Tucumán, PGBT 2025 (preliminar)",
+     "url": "https://estadistica.tucuman.gov.ar/archivos/6PBP/3INFORME/Informe_PGBT_2025.pdf"
+    },
+    "18": {
+     "v": -2.7,
+     "year": 2024,
+     "src": "IPECD Corrientes, PBG resumen anual 2024",
+     "url": "https://estadistica.corrientes.gob.ar/publicacion/producto-bruto-geografico-pbg-provincia-de-corrientes-resumen-anual-2024"
+    },
+    "38": {
+     "v": -5.7,
+     "year": 2024,
+     "src": "DiPEC Jujuy, PBG 2004–2024 a precios constantes (actualización de agosto de 2025)",
+     "url": "https://dipec.jujuy.gob.ar/indicadores-economicos/producto-bruto-geografico/"
+    },
+    "30": {
+     "v": 1.3,
+     "year": 2024,
+     "src": "DGEC Entre Ríos, PBG a precios constantes 2004–2024 (suma de bienes y servicios)",
+     "url": "https://www.entrerios.gov.ar/dgec/pbg/"
+    },
+    "94": {
+     "v": -11.3,
+     "year": 2024,
+     "src": "IPIEC Tierra del Fuego, PBG-TDF 2024 (VAB a precios de 2004, preliminar)",
+     "url": "https://ipiec.tierradelfuego.gob.ar/producto-bruto-geografico-provincia-de-tierra-del-fuego-aeias-pbg-tdf-ano-2024/"
+    }
+   }
+  }
+ ]
+}

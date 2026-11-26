@@ -136,6 +136,38 @@ export function recent(o, n, rk = null, of = 24) {
   return rows.join("");
 }
 
+// Third-party estimates and projections (data/curated/estimaciones.json), shown apart from the official series.
+// Each row: value or "sin dato", who published it, when, the period, and a link. Values are percentages.
+const pctTxt = (v) => (v == null ? NA : `${v >= 0 ? "+" : "−"}${Math.abs(v).toLocaleString("es-AR", { maximumFractionDigits: 1, minimumFractionDigits: 1 })}%`);
+const fecha = (iso) => {
+  if (!iso) return "";
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${d} de ${["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"][m - 1]} de ${y}`;
+};
+const link = (url, txt = "fuente") => (url ? ` <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${txt} ↗</a>` : "");
+
+export function terceros(st, nation) {
+  const meta = nation.terceros || [];
+  const byId = Object.fromEntries((st.terceros || []).map((r) => [r.id, r]));
+  const rows = meta.map((m) => {
+    const r = byId[m.id] || {};
+    const val = r.text ? r.text : pctTxt(r.v);
+    const approx = m.approx && r.v != null ? "≈ " : "";
+    const nat = m.nation != null ? `<span class="cmp">país ${pctTxt(m.nation)}</span>` : "";
+    const who = m.group === "official" || m.group === "local" || m.group === "projection"
+      ? (r.src ? `${r.year ? `año ${r.year}` : r.period ? esc(r.period) : ""} · ${esc(r.src)}${link(r.url)}`
+        : m.group === "official" ? "sin PBG provincial publicado y verificado para esta provincia"
+        : m.group === "projection" ? "sin proyección publicada localizada para esta provincia" : "sin indicador local publicado localizado para esta provincia")
+      : `${esc(m.institution)}, ${fecha(m.published)} · ${esc(m.period)}${link(m.source_url)}`;
+    const tag = m.group === "official" ? "oficial provincial, no comparable" : r.kind || (m.kind === "proyección" ? "proyección" : "estimación de terceros");
+    return `<div class="stat-row" title="${esc(m.method || "")}"><span class="sl">${icon("l-growth", "🔎", { size: 14 })}${esc(m.label)}</span>
+      <span><b>${approx}${val}</b>${nat}</span></div>
+      <p class="muted" style="margin:0 0 6px 20px;font-size:11px">${tag} · ${who}${r.note ? ` · ${esc(r.note)}` : ""}</p>`;
+  });
+  rows.push(`<p class="muted" style="margin:4px 0 0;font-size:11px">${esc(nation.terceros_notice || "")} Recopilado el ${fecha(nation.terceros_compiled)}. Pasá el cursor sobre cada fila para ver el método.</p>`);
+  return rows.join("");
+}
+
 export const gdpRow = (o) =>
   o.gdp != null
     ? `<div class="stat-row"><span class="sl">${icon("y-gold", "💰", { size: 14 })}PBI${o.gdp_year ? ` (${o.gdp_year})` : ""}</span><span><b>${money(o.gdp)}</b>${

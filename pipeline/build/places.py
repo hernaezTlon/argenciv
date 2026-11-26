@@ -16,7 +16,7 @@ from ..core.hexgrid import HexGrid
 from ..core.store import load_interim, load_interim_payload, write_web
 from . import coyuntura as coy
 
-REQUIRES = ["_world", "ign_boundaries", "indec_census", "ign_infra", "indec_pbi", "cepal_vab", "indec_eph", "indec_emae", "oede_sipa"]
+REQUIRES = ["_world", "ign_boundaries", "indec_census", "ign_infra", "indec_pbi", "cepal_vab", "indec_eph", "indec_emae", "oede_sipa", "terceros"]
 PRODUCES = ["cities.json", "states.json", "nation.json", "counties.json", "lenses.json"]
 
 HEX_AREA = 1.5 * math.sqrt(3) * 25.0 ** 2
@@ -310,6 +310,7 @@ def build() -> None:
     eph = load_interim("indec_eph")
     emae = load_interim("indec_emae")
     oede = load_interim("oede_sipa")
+    terceros = load_interim("terceros")
     prov_wages, wage_m = coy.province_wages(oede)
     dept_rows, dept_m = coy.department_rows(oede)
     # Department geoid → EPH aglomerado code (via the folded department name).
@@ -553,6 +554,7 @@ def build() -> None:
             **vab_econ(vab, code, pop),
             **eph_econ(eph["provinces"].get(code), eph["period"]),
             **coy.state_fields(code, emae, oede, prov_wages, wage_m),
+            "terceros": coy.terceros_state(terceros, code),
         })
     ECON_RANK_KEYS = ("pbg_pc", "pbg_growth", "ipcf_median", "act_2025", "act_ytd", "priv_jobs_yoy", "wage_priv")
     apply_ranks(states_out, [(y[0], lambda s, k=y[0]: s["yields"][k]) for y in YIELD_SPEC])
@@ -600,6 +602,9 @@ def build() -> None:
         "act_vintage": load_interim_payload("indec_emae").get("vintage") + "; pesos por rama: OEDE–SIPA",
         "oede_vintage": load_interim_payload("oede_sipa").get("vintage"),
         "wage_dept_period": coy.month_label(dept_m),
+        "terceros_notice": terceros["notice"],
+        "terceros_compiled": terceros["compiled"],
+        "terceros": coy.terceros_meta(terceros),
         "nation": nation_econ,
         "yields": yields_meta,
         "industries": INDUSTRY_LABELS,
@@ -770,6 +775,22 @@ def build() -> None:
              f"Variación de los puestos asalariados registrados privados del departamento entre {coy.month_label(dept_m)} y el mismo mes del año "
              "anterior (OEDE en base a SIPA, serie experimental). CABA es un solo valor para toda la ciudad.", RAMP_GOOD),
     ]
+    # Third-party estimates: one lens per series that covers most provinces; values in percent.
+    t_lenses = []
+    for ser in terceros["series"]:
+        if not ser.get("lens"):
+            continue
+        vals_ = [None] * n
+        for i, o in enumerate(owner):
+            if o >= 0:
+                vals_[i] = (ser["values"].get(fips[o]) or {}).get("v")
+        src_ = ser.get("source_url") or ""
+        desc = (f"{'Oficial de cada provincia, no comparable' if ser['group'] == 'official' else 'Estimación de terceros, no oficial'}. "
+                f"{ser['institution']} ({coy.fecha(ser['published'])}). {ser['period'].capitalize()}. {ser['method']}"
+                f"{' ' + ser['source_note'] if ser.get('source_note') else ''}{' Fuente: ' + src_ if src_ else ''}")
+        t_lenses.append(lens(f"t_{ser['id']}", "terceros", ser["label"], "l-growth", "🔎", ser["unit"], "float", "linear",
+                             vals_, "good", "terceros", desc, RAMP_GOOD))
+    lenses += t_lenses
     write_web("lenses.json", {
         "vintage": "Censo 2022, IGN, Natural Earth, CEPAL–MECON (VAB provincial), INDEC EPH y EMAE, OEDE–SIPA",
         "groups": [
@@ -780,6 +801,7 @@ def build() -> None:
             {"id": "land", "name": "Tierra"},
             {"id": "economy", "name": "Economía", "icon": "g-prosperity"},
             {"id": "recent", "name": "Coyuntura 2025–2026", "icon": "g-prosperity"},
+            {"id": "terceros", "name": "Estimaciones y proyecciones privadas", "icon": "g-prosperity"},
         ],
         "lenses": lenses,
     })

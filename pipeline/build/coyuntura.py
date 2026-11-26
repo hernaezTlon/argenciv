@@ -185,3 +185,37 @@ def city_fields(counties, dept_rows, dept_m):
         "wage_dept_jobs_yoy": round(sum(r["jobs_yoy"] * r["jobs"] for r in yoys) / sum(r["jobs"] for r in yoys), 4) if yoys else None,
         "wage_dept_period": month_label(dept_m),
     }
+
+
+# --- third-party estimates (data/curated/estimaciones.json via the "terceros" source) ---------------------------
+
+SERIES_META = ("id", "group", "label", "short", "institution", "published", "period", "kind", "unit", "method",
+               "source_url", "source_note", "approx", "nation", "nation_src", "lens")
+
+
+def terceros_meta(doc):
+    """Series descriptions for nation.json (no per-province values)."""
+    return [{k: s.get(k) for k in SERIES_META} for s in doc["series"]]
+
+
+def terceros_state(doc, code):
+    """One entry per series for a province; v None (sin dato) when the series does not cover it."""
+    out = []
+    for s in doc["series"]:
+        row = s["values"].get(code) or {}
+        out.append({
+            "id": s["id"], "v": row.get("v"), "text": row.get("text"), "note": row.get("note"),
+            "year": row.get("year"), "period": row.get("period"), "src": row.get("src"), "url": row.get("url"),
+            "kind": row.get("kind"),
+        })
+    return out
+
+
+MONTH_LONG = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
+              "noviembre", "diciembre"]
+
+
+def fecha(iso: str) -> str:
+    """'2026-11-01' → '1 de noviembre de 2026'."""
+    y, m, d = map(int, iso.split("-"))
+    return f"{d} de {MONTH_LONG[m - 1]} de {y}"

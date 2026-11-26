@@ -1,7 +1,7 @@
 import { css } from "../color.js";
 import { esc, popShort } from "../format.js";
 import { isCapital } from "../world.js";
-import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel, economy, recent } from "./infoPanel.js";
+import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel, economy, recent, terceros } from "./infoPanel.js";
 
 /**
  * Opens the panel for state `idx` (index into world.json states / states.json).
@@ -42,6 +42,7 @@ export function openStatePanel(idx, ctx) {
       st.yields && { title: "Rendimientos · puesto entre provincias", html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count)}</div>` },
       hasEcon && { title: "Economía", html: economy(st, n, st.econ_ranks, count) },
       hasEcon && "act_2025" in st && { title: "Coyuntura 2025–2026", html: recent(st, n, st.econ_ranks, count) },
+      st.terceros && { title: "Estimaciones y proyecciones privadas", html: terceros(st, nation) },
       hasEcon && { title: "Trabajo y vivienda", html: amenities(st, n) + gdpRow(st) },
       st.jobs && { title: "Principales ramas · dónde trabaja la gente", html: industries(st, nation, 8) },
       { title: "Ciudades más grandes", html: cityRows },

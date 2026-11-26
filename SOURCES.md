@@ -39,6 +39,20 @@ The original US map's layers are listed at the bottom as implemented or missing.
 
 Derived tables in `web/data/` that are computed from INDEC counts are shared under CC BY-SA 4.0 as well. Attribute the Instituto Nacional de Estadística y Censos.
 
+## Third-party estimates and projections, and provincial offices' own PBG
+
+Hand-curated in `data/curated/estimaciones.json` (source `terceros`), compiled 26 November 2026. Each value carries its institution, publication date, period, method and link. These are cited third-party figures: only the numbers are used, with attribution; no text or charts are reproduced. They sit in their own lens group ("Estimaciones y proyecciones privadas") and panel section, never mixed with the official national series. Provinces a source does not cover show "sin dato".
+
+| Series | Institution | Period | Coverage | Kind | Where the numbers come from |
+|---|---|---|---|---|---|
+| Actividad ene–sep 2026 | Joaquín E. Aranguiz (Fundación Libertad) | Jan–Sep 2026 vs Jan–Sep 2025 (Aug–Sep projected by the author) | 24 of 24, country −0.2% | estimate | Press note, Fénix, 1 Nov 2026: https://www.fenix951.com.ar/noticia.php?id=358831 (original report not found) |
+| Actividad jul 2026 vs jun 2022 | IIEP (UBA–CONICET), Informe macroeconómico N.º 18 | Jul 2026 vs Jun 2022, seasonally adjusted, public administration excluded | 23 of 24 (Buenos Aires published only as conurbano and rest) | estimate | Read from Gráfico 3 of the report (approximate, ±0.3 pp): https://economicas.uba.ar/iiep/una-economia-nuevamente-en-recesion-sin-shock-externo-ni-devaluacion/ |
+| PBG 2025 vs 2022 | Equilibra | 2025 vs 2022, constant prices (CEPAL series to 2024 + Equilibra's 2025 estimate) | 24 of 24, country +0.5% | estimate | Ámbito, 8 May 2026 (Salta from La Voz del Neuquén); Chequeado cites a different version for Neuquén, Tierra del Fuego and Formosa; original report not found |
+| Actividad desde dic. 2023 | FMyA (Fernando Marull) | Dec 2023 – 2026 | 2 of 24 (panel only) | estimate | La Nación, 16 Nov 2026 |
+| Actividad 2026, indicador local | IDECBA (official, 1st half 2026 +0.6%), IEF–UNC (Córdoba, 3rd quarter 2026 −4.3%), Bolsa de Comercio de Santa Fe ICA-SFE (Aug 2026 −0.8%) | 2026 | 3 of 24 (panel only) | official / university / private | Links in the data file |
+| Proyección 2026 | Ministerio de Economía de San Juan, 2026 budget (+5% to +5.5%); country: BCRA REM Oct 2026 (+0.7%) | 2026 | 1 of 24 (panel only) | projection | Links in the data file |
+| PBG oficial de la provincia, último año | Provincial statistics offices: Buenos Aires 2025 +4.2% (DPE, CC BY 4.0 dataset), CABA 2025 +4.4% (IDECBA), Mendoza 2025 +3.8% (DEIE), Santa Fe 2025 +5.5% (IPEC), Tucumán 2025 +4.8%, Corrientes 2024 −2.7% (IPECD), Jujuy 2024 −5.7% (DiPEC), Entre Ríos 2024 +1.3% (DGEC), Tierra del Fuego 2024 −11.3% (IPIEC) | latest published year | 9 of 24 | official provincial, **not comparable** across provinces (own methods and base years) | Links in the data file; Buenos Aires, Jujuy and Entre Ríos computed from the offices' own constant-price spreadsheets |
+
 ## Infrastructure, energy, health, parks
 
 All of these are layers on the same IGN WFS (`https://wms.ign.gob.ar/geoserver/ows`), same IGN terms as the borders. The `fdc` field on each layer names the agency that supplied it.
