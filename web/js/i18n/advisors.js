@@ -222,6 +222,7 @@ export default {
   "adv.explorer.pick": ["Elegí qué mirar", "Pick what to look at"],
   "adv.explorer.note": ["Solo se ofrecen columnas con datos en al menos una fila.", "Only columns with data in at least one row are offered."],
   "adv.explorer.column": ["Columna", "Column"],
+  "adv.explorer.coverage_all": ["Las {of} {lv} tienen dato.", "All {of} {lv} have data."],
   "adv.explorer.coverage": ["{n} de {of} {lv} con dato; el resto queda sin dato.", "{n} of {of} {lv} have data; the rest read no data."],
   "adv.explorer.top": ["Más altos", "Highest"],
   "adv.explorer.bottom": ["Más bajos", "Lowest"],

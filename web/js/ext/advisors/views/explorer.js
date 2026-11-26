@@ -31,7 +31,7 @@ export function mount(ctx) {
     const s = section(out, { title: f.label, note: esc([f.unit, f.description].filter(Boolean).join(" · ")) });
     lensBtn(ctx, s, f.lens);
     const have = lv.rows.filter((r) => Number.isFinite(r.v[key])).length;
-    s.insertAdjacentHTML("beforeend", `<p class="adv-note">${esc(t("adv.explorer.coverage", { n: have, of: lv.rows.length, lv: lv.label.toLowerCase() }))}</p>`);
+    s.insertAdjacentHTML("beforeend", `<p class="adv-note">${esc(t(have === lv.rows.length ? "adv.explorer.coverage_all" : "adv.explorer.coverage", { n: have, of: lv.rows.length, lv: lv.label.toLowerCase() }))}</p>`);
     rankBars(ctx, s, lv, key, { n: 10, title: t("adv.explorer.top") });
     rankBars(ctx, s, lv, key, { n: 10, asc: true, title: t("adv.explorer.bottom") });
     const tb = section(out, { title: t("adv.explorer.table") });
