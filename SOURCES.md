@@ -2,6 +2,16 @@
 
 Every figure on the map comes from one of these files. The code license (MIT, see [LICENSE](LICENSE)) does not cover the data. The Almanac inside the app cites the same files, with the checksum of whatever the pipeline last downloaded.
 
+## What is in git
+
+`web/data/` is committed on purpose. It is the processed JSON the static site loads, about 1 MB, not the raw downloads.
+
+- Tables derived from INDEC (population, growth, employment, education, national GDP) are shared under **CC BY-SA 4.0**. Attribute the Instituto Nacional de Estadística y Censos.
+- Geometry derived from IGN layers (province and department ownership, roads, rail, ports, airports, plants, mines, parks, crop and tree cover) is a simplified derivative of IGN public data. Attribution to the Instituto Geográfico Nacional stays in this file and in the Almanac.
+- Relief derived from ETOPO1, and lakes, rivers, neighbouring countries and urban areas derived from Natural Earth, are public domain.
+- `data/raw/` and `data/interim/` are gitignored. They are the multi-hundred-megabyte publisher files. The licenses would allow many of them to be redistributed, but they are not needed to run the site and are not in the repository.
+- No API keys, tokens or private files are in the tree. None of these sources required one.
+
 The original US map's layers are listed at the bottom as implemented or missing.
 
 ## Geography and terrain

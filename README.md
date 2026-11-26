@@ -75,6 +75,43 @@ Implemented, and the source behind each one, are in [SOURCES.md](SOURCES.md). In
 
 CABA is smaller than a 25 km hex. The pipeline pins it to the hex under its centroid so the capital is on the map. Several partidos of Greater Buenos Aires share a hex; the check reports that as a warning.
 
+## GitHub
+
+Publish branch `main` as the public repository [github.com/hernaezTlon/argenciv](https://github.com/hernaezTlon/argenciv). From a machine logged into that GitHub account:
+
+```bash
+gh repo create hernaezTlon/argenciv --public --source=. --remote=github --push \
+  --description "Argentina as a strategy map, adapted from Karpathy's usaciv (MIT)"
+```
+
+`data/raw/` is not in git. See [SOURCES.md](SOURCES.md) for which processed files are committed and why that is allowed.
+
+## Cloudflare Pages
+
+The site is static. `web/` is the whole deploy: `index.html`, `css/`, `js/` and `data/`. Paths are relative, so it is served from the root of `https://argenciv.atlas-carry.com/`. There is no Node build and no `package.json`.
+
+In the Cloudflare dashboard, Workers & Pages → Create → Pages → Connect to Git → `hernaezTlon/argenciv`:
+
+| Setting | Value |
+|---|---|
+| Project name | `argenciv` |
+| Production branch | `main` |
+| Framework preset | None |
+| Build command | leave empty |
+| Build output directory | `web` |
+| Root directory | `/` (leave empty) |
+| Environment variables | none |
+
+`wrangler.toml` sets `pages_build_output_dir = "web"` for `wrangler pages deploy`. `web/_headers` sets cache and a few security headers. No `_redirects` file: the app is one page.
+
+After the first deploy, Pages → Custom domains → `argenciv.atlas-carry.com`. The zone `atlas-carry.com` is already on Cloudflare, so Pages adds the `argenciv` CNAME itself.
+
+A direct upload, once `wrangler` is logged into that account:
+
+```bash
+npx wrangler pages deploy web --project-name argenciv
+```
+
 ## Layout
 
 ```

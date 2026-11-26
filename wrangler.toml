@@ -1,0 +1,5 @@
+# Cloudflare Pages. The site is already static: no install and no build.
+# Dashboard settings (these win when the project is connected to Git) are in the README.
+name = "argenciv"
+compatibility_date = "2026-11-26"
+pages_build_output_dir = "web"
