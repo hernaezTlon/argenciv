@@ -20,11 +20,12 @@ import { installExtensions } from "./ext/index.js";
 import { initShare } from "./app/share.js";
 import { initHelp } from "./app/help.js";
 import { published, versioned } from "./app/assets.js";
+import { localizeData, applyStatic, t } from "./i18n.js";
 
 const { drawStatic, drawOverlay, OCEAN_BG } = mapRender;
 
 // Startup files, shown on the loading screen as they arrive (window.__boot lives in index.html).
-const BOOT_NAMES = { world: "Terreno", cities: "Ciudades", nation: "País", lenses: "Lentes", sources: "Fuentes", resources: "Recursos", states: "Provincias" };
+const BOOT_NAMES = { world: "boot.world", cities: "boot.cities", nation: "boot.nation", lenses: "boot.lenses", sources: "boot.sources", resources: "boot.resources", states: "boot.states" };
 const boot = () => window.__boot || null;
 
 async function loadJSON(name, optional = false) {
@@ -33,8 +34,8 @@ async function loadJSON(name, optional = false) {
   if (optional && !published(path)) return null;
   try {
     const r = await fetch(versioned(path));
-    if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
-    return await r.json();
+    if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`); // i18n-ignore
+    return localizeData(await r.json());
   } catch (err) {
     if (optional) return null;
     throw err;
@@ -43,13 +44,13 @@ async function loadJSON(name, optional = false) {
 
 async function loadStartup(name, optional = false) {
   const d = await loadJSON(name, optional);
-  boot()?.got(BOOT_NAMES[name] || name);
+  boot()?.got(BOOT_NAMES[name] ? t(BOOT_NAMES[name]) : name);
   return d;
 }
 
 // Optional data files (docs/DATA_CONTRACTS.md). Small map-layer files are fetched right after the first frame; the
 // others only when something asks for them (app.loadData(name)). A missing file (404) loads as null.
-const EAGER_DATA = ["infrastructure", "military", "wonders", "trade"];
+const EAGER_DATA = ["infrastructure", "wonders"];
 const DATA_NAME = /^[a-z0-9_-]+$/;
 
 // render/snapshot.js draws a whole view into any canvas; optional, with a local fallback.
@@ -64,12 +65,13 @@ const SELECT_ANIM_MS = 33; // ~30 fps while a state's border highlight animates
 const isMobile = () => matchMedia("(max-width: 700px)").matches;
 
 async function main() {
+  applyStatic();
   boot()?.expect(7);
   const [world, cities, nation, lenses, sources, resources, statesData] = await Promise.all([
     loadStartup("world"), loadStartup("cities"), loadStartup("nation"),
     loadStartup("lenses", true), loadStartup("sources", true), loadStartup("resources", true), loadStartup("states", true),
   ]);
-  boot()?.step("Dibujando el mapa…");
+  boot()?.step(t("boot.drawing"));
   const lensFile = lenses && Array.isArray(lenses.lenses) ? lenses : { vintage: "", groups: [], lenses: [] };
   const w = prepareWorld(world, cities, { resources });
   const state = {
@@ -546,19 +548,19 @@ async function main() {
     announceEl.textContent = "";
     setTimeout(() => (announceEl.textContent = text), 30);
   };
-  const stateName = (idx) => states?.[idx]?.name || w.raw.states[idx]?.name || "Provincia";
+  const stateName = (idx) => states?.[idx]?.name || w.raw.states[idx]?.name || t("panel.province");
 
   function describeCanvas() {
-    const parts = ["Hex map of the contiguous United States", state.lens ? `coloured by the ${state.lens.name} lens` : "showing terrain"];
-    if (state.selectedCity) parts.push(`${state.selectedCity.name} selected`);
-    else if (state.selectedState != null) parts.push(`${stateName(state.selectedState)} selected`);
+    const parts = [t("a11y.map"), state.lens ? t("a11y.lens", { name: state.lens.name }) : t("a11y.terrain")];
+    if (state.selectedCity) parts.push(t("a11y.selected", { name: state.selectedCity.name }));
+    else if (state.selectedState != null) parts.push(t("a11y.selected", { name: stateName(state.selectedState) }));
     canvas.setAttribute("aria-label", parts.join(", "));
   }
 
   const panelCtx = () => ({
     w, nation, states, cities,
     onClose: () => clearSelection(),
-    onPedia: () => pedia.open("Yields"),
+    onPedia: () => pedia.open("yields"),
     onState: (idx) => selectState(idx, { fly: true }),
     onCity: (city) => selectCity(city, { fly: true }),
   });
@@ -569,7 +571,7 @@ async function main() {
     state.selectedState = null;
     app.panels.city(city, panelCtx());
     if (fly && city.cell != null) focusCity(city);
-    announce(`${city.name} selected. ${city.full || ""}`);
+    announce(`${t("a11y.selected", { name: city.name })}. ${city.full || ""}`);
     afterSelect();
   }
 
@@ -579,7 +581,7 @@ async function main() {
     state.selectedState = idx;
     app.panels.state(idx, panelCtx());
     if (fly) focusState(idx);
-    announce(`${stateName(idx)} selected.`);
+    announce(`${t("a11y.selected", { name: stateName(idx) })}.`);
     afterSelect();
   }
 
@@ -588,7 +590,7 @@ async function main() {
     state.selectedCity = null;
     state.selectedState = null;
     app.panels.close();
-    if (had) announce("Selection closed.");
+    if (had) announce(t("a11y.closed"));
     afterSelect();
   }
 
@@ -676,12 +678,12 @@ async function main() {
     if (b) b.innerHTML = html;
     return b;
   };
-  setBtn("btn-share", `${icon("share", "🔗", { size: 15 })}<span class="lbl">Share</span>`);
+  setBtn("btn-share", `${icon("share", "🔗", { size: 15 })}<span class="lbl">${t("app.share")}</span>`);
   setBtn("btn-help", icon("help", "?", { size: 15 }));
-  setBtn("btn-pedia", `${icon("pedia", "📖", { size: 16 })}<span class="lbl">Almanac</span>`);
+  setBtn("btn-pedia", `${icon("pedia", "📖", { size: 16 })}<span class="lbl">${t("ui.almanac")}</span>`);
   const searchIc = document.querySelector(".search-ic");
   if (searchIc) searchIc.innerHTML = icon("search", "🔍", { size: 14 });
-  document.querySelector(".search-kbd")?.setAttribute("title", "Press / or Ctrl K to search");
+  document.querySelector(".search-kbd")?.setAttribute("title", t("app.search_kbd"));
 
   const search = initSearch({
     cities,
@@ -835,7 +837,7 @@ async function main() {
   const resBtn = document.getElementById("btn-res");
   if (resBtn) {
     resBtn.hidden = !w.resources;
-    resBtn.innerHTML = `${icon("resources", "⛏️", { size: 15 })}<span>Recursos</span>`;
+    resBtn.innerHTML = `${icon("resources", "⛏️", { size: 15 })}<span>${t("boot.resources")}</span>`;
     const sync = () => {
       resBtn.classList.toggle("active", state.showResources);
       resBtn.setAttribute("aria-pressed", String(state.showResources));
@@ -854,7 +856,7 @@ async function main() {
       const on = !document.body.classList.contains("minimap-on");
       document.body.classList.toggle("minimap-on", on);
       mmBtn.setAttribute("aria-pressed", String(on));
-      mmBtn.setAttribute("aria-label", on ? "Hide the minimap" : "Show the minimap");
+      mmBtn.setAttribute("aria-label", on ? t("app.minimap_hide") : t("app.minimap_show"));
       minimap.draw();
     };
   }
@@ -1097,7 +1099,7 @@ async function main() {
   };
   const typing = (t) => t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
   // Focus on a control (a button, the legend slider) should keep arrow keys for that control.
-  const ownsArrows = (t) => t && t !== document.body && (t.getAttribute?.("role") === "slider" || t.closest?.("#lens-picker, #share-pop, #yield-report"));
+  const ownsArrows = (t) => t && t !== document.body && (t.getAttribute?.("role") === "slider" || t.closest?.("#lens-picker, #share-pop, #yield-report")); // i18n-ignore
 
   // Esc closes the topmost thing: help, search, share, a top-bar report, lens picker, Almanac, then the panel.
   function escape() {
@@ -1128,7 +1130,7 @@ async function main() {
     if (k === "/") {
       e.preventDefault();
       search.focus();
-    } else if (PAN_KEYS[k] && !(k.startsWith("Arrow") && ownsArrows(e.target))) {
+    } else if (PAN_KEYS[k] && !(k.startsWith("Arrow") && ownsArrows(e.target))) { // i18n-ignore
       e.preventDefault();
       held.add(k);
       updatePan();
@@ -1293,5 +1295,5 @@ main().catch((err) => {
   const el = document.getElementById("loading");
   if (!el) return;
   el.classList.add("error");
-  el.textContent = `No pudimos cargar el mapa (${err.message}).`;
+  el.textContent = `${t("boot.failed")} (${err.message}).`;
 });

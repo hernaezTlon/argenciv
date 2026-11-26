@@ -99,6 +99,7 @@ class IndecCensus(Source):
             scales[code] = (prov["pop_2022"] / got) if got else None
         return {
             "vintage": "Censo 2022, resultados definitivos provinciales y tablas por radio (datos.gob.ar)",
+            "vintage_en": "2022 Census, definitive provincial results and tables by census tract (datos.gob.ar)",
             "_files": ["c2022_tp_est_c1.xlsx", *[f"{c}.zip" for c in ZIPS]],
             "provinces": provinces,
             "departments": departments,

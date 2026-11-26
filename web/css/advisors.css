@@ -400,3 +400,8 @@ body.adv-tip-on #tooltip { display: none !important; }
 .adv-olist li { margin: 2px 0; }
 .adv-olist b { font-weight: 600; color: var(--ink); }
 .adv-cols-chart svg { height: 110px; }
+
+/* Argentine advisors: static route tags and missing values. */
+.adv-chips-static { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.adv-tag { font-size: 11.5px; padding: 2px 7px; border-radius: 10px; background: rgba(47,164,184,.15); border: 1px solid rgba(47,164,184,.35); }
+.adv-root .na { color: #9a8f78; font-style: italic; font-weight: 400; }

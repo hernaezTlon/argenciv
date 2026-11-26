@@ -180,6 +180,8 @@ class OedeSipa(Source):
         return {
             "vintage": f"OEDE (Secretaría de Trabajo) en base a SIPA: empleo por provincia hasta {q_last}, "
                        f"remuneración por provincia hasta {m_wage}, por departamento hasta {m_dept}",
+            "vintage_en": f"OEDE (Labour Secretariat) from SIPA: jobs by province to {q_last}, "
+                          f"pay by province to {m_wage}, by department to {m_dept}",
             "_files": sorted(files.values()),
             "employment": emp,
             "wages": wages,

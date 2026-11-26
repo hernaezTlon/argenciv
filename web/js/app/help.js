@@ -1,28 +1,31 @@
 // Keyboard & mouse cheat-sheet.
 import { icon } from "../ui/icon.js";
+import { t } from "../i18n.js";
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
-const MOD = isMac ? "⌘" : "Ctrl";
+const MOD = isMac ? "⌘" : "Ctrl"; // i18n-ignore
 
-const ROWS = [
-  ["Mover", [
-    [["Arrastrar", "←↑→↓", "WASD"], "Desplazar el mapa"],
-    [["Rueda", "+", "–"], "Acercar y alejar"],
-    [["Doble clic"], "Acercar un punto"],
-    [["Dos dedos"], "Pellizcar para zoom, arrastrar para mover"],
-    [["Minimapa"], "Clic o arrastre para saltar"],
+// [section key, [[[key labels (dictionary keys or literal keys)], what key]]]
+const K = (k) => (k.startsWith("help.") ? t(k) : k);
+const ROWS = () => [
+  ["help.move", [
+    [["help.k_drag", "←↑→↓", "WASD"], "help.pan"],
+    [["help.k_wheel", "+", "–"], "help.zoom"],
+    [["help.k_dbl"], "help.zoom_point"],
+    [["help.k_two"], "help.pinch"],
+    [["help.k_minimap"], "help.jump"],
   ]],
-  ["Explorar", [
-    [["Clic en ciudad"], "Abrir la ciudad"],
-    [["Clic en tierra"], "Abrir esa provincia"],
-    [["/", `${MOD} K`], "Buscar ciudades y provincias"],
-    [["L", "Shift L"], "Lente siguiente / anterior"],
-    [["Leyenda"], "Pasar el mouse o arrastrar la escala"],
-    [["R"], "Mostrar u ocultar recursos"],
+  ["help.explore", [
+    [["help.k_click_city"], "help.open_city"],
+    [["help.k_click_land"], "help.open_state"],
+    [["/", `${MOD} K`], "app.search_placeholder"],
+    [["L", "Shift L"], "help.next_lens"], // i18n-ignore
+    [["help.k_legend"], "help.legend"],
+    [["R"], "help.resources"],
   ]],
-  ["Paneles", [
-    [["?"], "Esta ayuda"],
-    [["Esc"], "Cerrar ayuda, búsqueda, almanaque y el panel"],
+  ["help.panels", [
+    [["?"], "help.this"],
+    [["Esc"], "help.esc"], // i18n-ignore
   ]],
 ];
 
@@ -32,16 +35,13 @@ export function initHelp() {
   const card = modal.querySelector(".help-card");
   let restore = null;
   card.innerHTML = `
-    <button class="icon-btn help-close" data-close aria-label="Close help">${icon("close", "✕", { size: 13 })}</button>
-    <h2 id="help-title">${icon("help", "?", { size: 22 })}<span>Controles</span></h2>
-    <div class="help-cols">${ROWS.map(([title, rows]) => `
-      <section><h3>${title}</h3>${rows.map(([keys, what]) => `
-        <div class="help-row"><span class="keys">${keys.map((k) => `<kbd>${k}</kbd>`).join("")}</span><span>${what}</span></div>`).join("")}
+    <button class="icon-btn help-close" data-close aria-label="${t("help.close")}">${icon("close", "✕", { size: 13 })}</button>
+    <h2 id="help-title">${icon("help", "?", { size: 22 })}<span>${t("help.title")}</span></h2>
+    <div class="help-cols">${ROWS().map(([title, rows]) => `
+      <section><h3>${t(title)}</h3>${rows.map(([keys, what]) => `
+        <div class="help-row"><span class="keys">${keys.map((k) => `<kbd>${K(k)}</kbd>`).join("")}</span><span>${t(what)}</span></div>`).join("")}
       </section>`).join("")}</div>
-    <p class="help-foot">Cada número sale de un dato público: el <b>Almanaque</b> lista las fuentes.
-      El enlace de la barra de direcciones reabre esta vista.
-      Código: adaptación MIT de <a href="https://karpathy.ai/usaciv/usaciv-source.zip">usaciv</a> (Andrej Karpathy).
-      Cómo correrlo está en el README.</p>`;
+    <p class="help-foot">${t("help.foot")}</p>`;
 
   const close = () => {
     if (modal.hidden) return;

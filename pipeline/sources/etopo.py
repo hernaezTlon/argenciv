@@ -19,7 +19,7 @@ class Etopo(Source):
         title="ETOPO1, modelo global de relieve",
         publisher="NOAA National Centers for Environmental Information (vía ERDDAP)",
         homepage="https://www.ncei.noaa.gov/products/etopo-global-relief-model",
-        license="Public domain (U.S. Government work)",
+        license="Dominio público (obra del Gobierno de los EE. UU.)",
         description="Altura del terreno y profundidad del mar, cada ~9 km, en la ventana que cubre el continente, "
         "Tierra del Fuego, las Malvinas y un margen de países vecinos. El relieve del hexágono (llano, colinas, "
         "montaña, cumbres) sale de la media y el desvío de esas muestras. Es la misma grilla ETOPO1 que usa usaciv.",
@@ -42,6 +42,7 @@ class Etopo(Source):
                 alt.append(int(float(al)))
         return {
             "vintage": "ETOPO1, 1 arc-minute, muestreado cada ~9 km",
+            "vintage_en": "ETOPO1, 1 arc-minute, sampled every ~9 km",
             "_files": [FILE],
             "lat": lat,
             "lon": lon,

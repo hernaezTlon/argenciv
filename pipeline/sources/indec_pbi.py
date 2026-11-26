@@ -42,6 +42,7 @@ class IndecPbi(Source):
         pesos = int(round(sum(quarters) * 1_000_000))
         return {
             "vintage": f"INDEC PIB trimestral {year}, millones de pesos corrientes, serie {SERIES}",
+            "vintage_en": f"INDEC quarterly GDP {year}, millions of current pesos, series {SERIES}",
             "_files": ["pib.json"],
             "year": year,
             "pesos": pesos,

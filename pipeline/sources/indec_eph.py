@@ -21,6 +21,9 @@ FIRST = (2026, 2)  # newest quarter known when this was written; discovery looks
 
 # Aglomerado code → (name, province code). Two agglomerates straddle a provincial border; they are
 # assigned to the province of their larger city: San Nicolás (Buenos Aires) and Viedma (Río Negro).
+# EPH REGION codes.
+REGIONS = {"1": "Gran Buenos Aires", "40": "Noroeste", "41": "Noreste", "42": "Cuyo", "43": "Pampeana", "44": "Patagonia"}
+
 AGLOMERADOS = {
     2: ("Gran La Plata", "06"), 3: ("Bahía Blanca – Cerri", "06"), 4: ("Gran Rosario", "82"),
     5: ("Gran Santa Fe", "82"), 6: ("Gran Paraná", "30"), 7: ("Posadas", "54"),
@@ -109,40 +112,66 @@ class IndecEph(Source):
             member = next(n for n in z.namelist() if "individual" in n.lower() and n.lower().endswith(".txt"))
             reader = csv.DictReader(io.TextIOWrapper(z.open(member), encoding="latin-1"), delimiter=";")
             by_aglo: dict[int, list] = {}
+            hh_aglo: dict[int, list] = {}  # total family income (ITF) per household, once per household
+            by_region: dict[str, list] = {}
+            hh_region: dict[str, list] = {}
+            seen = set()
             for row in reader:
                 w = int(row["PONDIH"] or 0)
                 if w <= 0:
                     continue
+                ag = int(row["AGLOMERADO"])
+                reg = REGIONS.get(str(row.get("REGION", "")).strip())
                 ipcf = float((row["IPCF"] or "0").replace(",", "."))
-                by_aglo.setdefault(int(row["AGLOMERADO"]), []).append((ipcf, w))
+                by_aglo.setdefault(ag, []).append((ipcf, w))
+                if reg:
+                    by_region.setdefault(reg, []).append((ipcf, w))
+                key = (row["CODUSU"], row["NRO_HOGAR"])
+                if key not in seen:
+                    seen.add(key)
+                    itf = float((row["ITF"] or "0").replace(",", "."))
+                    hh_aglo.setdefault(ag, []).append((itf, w))
+                    if reg:
+                        hh_region.setdefault(reg, []).append((itf, w))
         unknown = sorted(set(by_aglo) - set(AGLOMERADOS))
         if unknown:
             raise RuntimeError(f"EPH: aglomerado codes without a province: {unknown}")
         aglos = {}
         by_prov: dict[str, list] = {}
+        hh_prov: dict[str, list] = {}
         for code, pairs in sorted(by_aglo.items()):
             nm, prov = AGLOMERADOS[code]
             aglos[str(code)] = {
                 "name": nm, "province": prov, "sample": len(pairs), "people": sum(w for _, w in pairs),
                 "median": round(wmedian(pairs), 2), "mean": round(wmean(pairs), 2),
+                "household_median": round(wmedian(hh_aglo[code]), 2), "households_sample": len(hh_aglo[code]),
             }
             by_prov.setdefault(prov, []).extend(pairs)
+            hh_prov.setdefault(prov, []).extend(hh_aglo[code])
         provinces = {
             p: {"median": round(wmedian(v), 2), "mean": round(wmean(v), 2), "sample": len(v),
+                "household_median": round(wmedian(hh_prov[p]), 2), "households_sample": len(hh_prov[p]),
                 "people": sum(w for _, w in v),
                 "aglomerados": [a["name"] for a in aglos.values() if a["province"] == p]}
             for p, v in sorted(by_prov.items())
         }
         allp = [x for v in by_aglo.values() for x in v]
+        allh = [x for v in hh_aglo.values() for x in v]
+        regions = {r: {"median": round(wmedian(v), 2), "household_median": round(wmedian(hh_region[r]), 2), "sample": len(v)}
+                   for r, v in sorted(by_region.items())}
         return {
             "vintage": f"INDEC, EPH {q}.º trimestre {y}, ingreso per cápita familiar (pesos corrientes)",
+            "vintage_en": f"INDEC, EPH Q{q} {y}, per-capita family income (current pesos)",
             "_files": [name],
             "year": y,
             "quarter": q,
             "period": f"{q}T {y}",
+            "period_en": f"Q{q} {y}",
             "unit": "pesos corrientes por mes",
             "aglomerados": aglos,
             "provinces": provinces,
             "nation": {"median": round(wmedian(allp), 2), "mean": round(wmean(allp), 2), "sample": len(allp),
-                       "people": sum(w for _, w in allp)},
+                       "people": sum(w for _, w in allp), "household_median": round(wmedian(allh), 2),
+                       "households_sample": len(allh)},
+            "regions": regions,
         }

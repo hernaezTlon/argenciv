@@ -83,6 +83,34 @@ def land_cell(grid, owner, x, y):
     return None
 
 
+TYPES_EN = {
+    "nuclear": ("Nuclear plant", "Every plant whose IGN name says nuclear. The layer has no capacity, so the value is left empty, not zero."),
+    "hydro": ("Hydro plant", "Hydroelectric and hydraulic plants and small schemes. No MW in the layer."),
+    "wind": ("Wind farm", "IGN wind farms. No MW in the layer."),
+    "solar": ("Solar farm", "IGN solar farms. No MW in the layer."),
+    "thermal": ("Thermal plant", "Thermal and thermoelectric plants. In Argentina nearly all burn gas, but the layer doesn't say so."),
+    "power_other": ("Power plant (technology not given)", "Power plants with no technology in the name. Not counted as gas."),
+    "lithium": ("Lithium or salt flat", "Salt flats and mines whose name mentions lithium. No output figures."),
+    "uranium": ("Uranium", "Mines whose name mentions uranium."),
+    "gold": ("Gold", "Mines whose name mentions gold."),
+    "silver": ("Silver", "Mines whose name mentions silver."),
+    "copper": ("Copper", "Mines whose name mentions copper."),
+    "iron": ("Iron", "Mines whose name mentions iron."),
+    "mine": ("Mine", "The other named mines, deposits and borate works in the IGN layer. Unnamed quarries are left out."),
+}
+# IGN feature classes (gna) as shown in tooltips.
+DETAIL_EN = {
+    "Mina": "Mine", "Central Térmica": "Thermal plant", "Central Hidroeléctrica": "Hydroelectric plant", "Central Eléctrica": "Power plant",
+    "Central, capa de energía del IGN (sin MW)": "Power plant, IGN energy layer (no MW)", "Central Termoeléctrica": "Thermoelectric plant",
+    "Parque Eólico": "Wind farm", "Central Hidráulica": "Hydraulic plant", "Central Solar": "Solar plant", "Parque Solar Fotovoltaico": "Photovoltaic solar farm",
+    "Central Eólica": "Wind plant", "Pequeño Aprovechamiento Hidroeléctrico": "Small hydro scheme", "Parque Solar": "Solar farm", "Minera": "Mining site",
+    "Yacimiento": "Deposit", "Central Nuclear": "Nuclear plant", "Complejo Hidroeléctrico": "Hydroelectric complex", "Usina": "Power station",
+    "Salar": "Salt flat", "Usina Nuclear": "Nuclear power station", "Central Térmica de ciclo combinado": "Combined-cycle thermal plant",
+    "Complejo Hidroeléctrica": "Hydroelectric complex", "Usina Hidroeléctrica": "Hydroelectric power station", "Complejo Hidroléctrico": "Hydroelectric complex",
+    "Micro Central Hidroeléctrica": "Micro hydro plant", "Central": "Power plant", "Azufrera": "Sulphur mine", "Salinera": "Salt works", "Boratera": "Borate works",
+}
+
+
 def build() -> None:
     import json
     from ..core.paths import WEB_DATA
@@ -123,6 +151,7 @@ def build() -> None:
             "name": p["name"] or "Central",
             "value": None,
             "detail": p["gna"] or "Central, capa de energía del IGN (sin MW)",
+            "detail_en": DETAIL_EN.get(p["gna"] or "Central, capa de energía del IGN (sin MW)", p["gna"]),
             **loc,
         })
     for m in infra["mines"]:
@@ -134,6 +163,7 @@ def build() -> None:
             "name": m["name"],
             "value": None,
             "detail": m["gna"],
+            "detail_en": DETAIL_EN.get(m["gna"], m["gna"]),
             **loc,
         })
 
@@ -158,8 +188,9 @@ def build() -> None:
         if tid not in used:
             continue
         types.append({
-            "id": tid, "name": name, "category": cat, "emoji": emoji, "icon": icon, "color": color,
-            "unit": unit, "description": notes[tid], "source": "ign_infra",
+            "id": tid, "name": name, "name_en": TYPES_EN[tid][0], "category": cat, "emoji": emoji, "icon": icon, "color": color,
+            # The IGN layer has no capacity (MW) or output: no unit, and the value stays null (not zero).
+            "unit": None, "description": notes[tid], "description_en": TYPES_EN[tid][1], "source": "ign_infra",
         })
 
     national = {}
@@ -171,16 +202,17 @@ def build() -> None:
         if it["state"]:
             state_counts[it["state"]][it["type"]][0] += 1
     for t in types:
-        national[t["id"]] = {"count": counts[t["id"]][0], "value": 0, "unit": t["unit"]}
+        national[t["id"]] = {"count": counts[t["id"]][0], "value": None, "unit": None}
     states = {}
     for st, rows in state_counts.items():
-        states[st] = {tid: {"count": pair[0], "value": 0, "unit": next(t["unit"] for t in types if t["id"] == tid)} for tid, pair in rows.items()}
+        states[st] = {tid: {"count": pair[0], "value": None, "unit": None} for tid, pair in rows.items()}
 
     write_web("resources.json", {
         "types": types,
         "items": items,
         "summary": {
-            "note": "Solo sitios de la capa del IGN. El valor es 0 porque la capa no publica MW ni producción: no es una capacidad real.",
+            "note": "Solo sitios de la capa del IGN: se cuentan los sitios. La capa no publica potencia (MW) ni producción, así que no hay valor.",
+            "note_en": "IGN sites only: the sites are counted. The layer publishes no capacity (MW) or output, so there is no value.",
             "national": national,
             "states": states,
         },

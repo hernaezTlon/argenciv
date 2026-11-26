@@ -108,6 +108,7 @@ class IndecEmae(Source):
         months = sorted(series)
         return {
             "vintage": f"INDEC, EMAE por rama, base 2004, hasta {months[-1]}",
+            "vintage_en": f"INDEC, EMAE by industry, base 2004, to {months[-1]}",
             "_files": [used],
             "last": months[-1],
             "letters": LETTER_NAMES,

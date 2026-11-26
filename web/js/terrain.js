@@ -1,40 +1,31 @@
 // Terrain tables. world.json v2 ships its own `tables` (water / relief / cover); these are the fallbacks used
 // when a field is missing, and the v1 `terrain` codes, which are translated into the v2 arrays.
 import { parseHex } from "./color.js";
+import { loc } from "./i18n.js";
 
 // v1 terrain codes (pipeline/build/world.py before v2). Only used to derive water/relief from old files.
 export const V1_TERRAIN = [
-  { id: 0, name: "Ocean", water: 1 }, { id: 1, name: "Coast", water: 2 }, { id: 2, name: "Lake", water: 3 },
-  { id: 3, name: "Lowlands" }, { id: 4, name: "Plains" }, { id: 5, name: "High plains" }, { id: 6, name: "Plateau" },
-  { id: 7, name: "Hills", relief: 1 }, { id: 8, name: "Mountains", relief: 2 }, { id: 9, name: "Alpine", relief: 3 },
+  { id: 0, water: 1 }, { id: 1, water: 2 }, { id: 2, water: 3 }, { id: 3 }, { id: 4 }, { id: 5 }, { id: 6 },
+  { id: 7, relief: 1 }, { id: 8, relief: 2 }, { id: 9, relief: 3 },
 ];
 
+// Fallback colours only: names and rules come from world.json (Spanish, with "_en" twins).
 export const DEFAULT_TABLES = {
-  water: [
-    { id: 0, name: "Land" },
-    { id: 1, name: "Ocean", color: "#1b4266", rule: "Water deeper than ~200 m, away from land." },
-    { id: 2, name: "Coast", color: "#2d6d97", rule: "Water next to land or shallower than 200 m." },
-    { id: 3, name: "Lake", color: "#3a80b0", rule: "Hex centre inside a Natural Earth lake." },
-  ],
-  relief: [
-    { id: 0, name: "Flat", rule: "Gentle terrain." },
-    { id: 1, name: "Hills", rule: "Rough terrain inside the hex." },
-    { id: 2, name: "Mountains", rule: "Very rough or high terrain." },
-    { id: 3, name: "Peaks", rule: "Alpine heights." },
-  ],
+  water: [{ id: 0 }, { id: 1, color: "#1b4266" }, { id: 2, color: "#2d6d97" }, { id: 3, color: "#3a80b0" }],
+  relief: [{ id: 0 }, { id: 1 }, { id: 2 }, { id: 3 }],
   cover: [
-    { id: 0, key: "none", name: "Unknown" },
-    { id: 1, key: "forest_deciduous", name: "Deciduous forest", color: "#4f7a35" },
-    { id: 2, key: "forest_evergreen", name: "Evergreen forest", color: "#2f5f3a" },
-    { id: 3, key: "forest_mixed", name: "Mixed forest", color: "#436d36" },
-    { id: 4, key: "scrub", name: "Scrub & desert", color: "#b8a26a" },
-    { id: 5, key: "grassland", name: "Grassland", color: "#9fb35a" },
-    { id: 6, key: "pasture", name: "Pasture & hay", color: "#a8b862" },
-    { id: 7, key: "cropland", name: "Cropland", color: "#c2b65c" },
-    { id: 8, key: "wetland", name: "Wetland", color: "#4f7f68" },
-    { id: 9, key: "urban", name: "Urban", color: "#8c8780" },
-    { id: 10, key: "barren", name: "Barren", color: "#b9ab94" },
-    { id: 11, key: "ice", name: "Ice & snow", color: "#e8eef2" },
+    { id: 0, key: "none" },
+    { id: 1, key: "forest_deciduous", color: "#4f7a35" },
+    { id: 2, key: "forest_evergreen", color: "#2f5f3a" },
+    { id: 3, key: "forest_mixed", color: "#436d36" },
+    { id: 4, key: "scrub", color: "#b8a26a" },
+    { id: 5, key: "grassland", color: "#9fb35a" },
+    { id: 6, key: "pasture", color: "#a8b862" },
+    { id: 7, key: "cropland", color: "#c2b65c" },
+    { id: 8, key: "wetland", color: "#4f7f68" },
+    { id: 9, key: "urban", color: "#8c8780" },
+    { id: 10, key: "barren", color: "#b9ab94" },
+    { id: 11, key: "ice", color: "#e8eef2" },
   ],
 };
 
@@ -50,12 +41,13 @@ export function resolveTables(tables) {
   for (const key of ["water", "relief", "cover"]) {
     const byId = new Map(DEFAULT_TABLES[key].map((t) => [t.id, { ...t }]));
     for (const t of tables?.[key] || []) byId.set(t.id, { ...(byId.get(t.id) || {}), ...t });
-    out[key] = [...byId.values()].sort((a, b) => a.id - b.id);
+    // Names and rules in the page language.
+    out[key] = [...byId.values()].sort((a, b) => a.id - b.id).map((t) => ({ ...t, name: loc(t, "name"), rule: loc(t, "rule") }));
   }
   return out;
 }
 
-// Elevation colour ramp for land without land-cover data (Canada, Mexico, v1 files).
+// Elevation colour ramp for land without land-cover data (neighbouring countries, v1 files).
 const ELEV_STOPS = [
   [-100, "#5d8a39"], [250, "#7c9744"], [700, "#a39c58"], [1400, "#b09366"], [2200, "#9a8068"], [3000, "#8c8078"],
   [3800, "#d8dde0"],

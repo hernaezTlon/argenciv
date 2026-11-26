@@ -194,6 +194,18 @@ def build() -> None:
             "ports": "IGN, puertos (Ministerio de Transporte); sin toneladas",
             "airports": "IGN / ORSNA; sin pasajeros",
         },
+        "vintage_en": {
+            "roads": "IGN, national road network (National Roads Directorate)",
+            "rail": "IGN, rail network (Ministry of Transport)",
+            "ports": "IGN, ports (Ministry of Transport); no tonnage",
+            "airports": "IGN / ORSNA; no passenger counts",
+        },
+        "rules_en": {
+            "roads": "The 12 national routes with the most segments in the IGN vial_nacional layer are drawn as corridors. The other national routes get the thin line. The layer has no traffic counts.",
+            "rail": "The whole IGN national rail network, one tier. It doesn't separate freight and passenger lines.",
+            "ports": "Points whose type is Port are drawn. Names on the main-ports list (Buenos Aires, Rosario, Bahía Blanca, Quequén, La Plata, San Lorenzo, Mar del Plata, Madryn, Comodoro Rivadavia, Ushuaia and other waterway ports) show when zoomed out. No tonnage.",
+            "airports": "IGN/ORSNA airports. The large hub is what the layer calls international. No passenger boardings.",
+        },
         "sources": ["ign_infra"],
         "rules": {
             "roads": "Las 12 rutas nacionales con más tramos en la capa vial_nacional del IGN se dibujan como corredores. "
@@ -204,9 +216,11 @@ def build() -> None:
             "Comodoro Rivadavia, Ushuaia y otros de la hidrovía) aparecen al alejar el zoom. No hay toneladas.",
             "airports": "Aeropuertos del IGN/ORSNA. El hub grande es el que la capa llama internacional. No hay pasajeros embarcados.",
         },
-        "road_classes": [{"id": "trunk", "name": "Corredor nacional"}, {"id": "national", "name": "Ruta nacional"}],
-        "rail_tiers": [{"id": "main", "name": "Línea ferroviaria"}],
+        "road_classes": [{"id": "trunk", "name": "Corredor nacional", "name_en": "National corridor"},
+                         {"id": "national", "name": "Ruta nacional", "name_en": "National route"}],
+        "rail_tiers": [{"id": "main", "name": "Línea ferroviaria", "name_en": "Rail line"}],
         "hubs": {"L": "Internacional", "M": "Nacional", "S": "Regional", "N": "Otro"},
+        "hubs_en": {"L": "International", "M": "National", "S": "Regional", "N": "Other"},
         "roads": roads,
         "rail": rail,
         "ports": port_rows,

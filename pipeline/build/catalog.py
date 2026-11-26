@@ -13,6 +13,9 @@ PRODUCES = ["sources.json"]
 RUN_LAST = True
 
 
+from ..i18n_en import SOURCES_EN
+
+
 def build() -> None:
     out = []
     for s in SOURCES:
@@ -31,5 +34,6 @@ def build() -> None:
             for m in [manifest[name]]
         ]
         vintage = payload.get("vintage")
-        out.append({**s.info.to_dict(), "vintage": vintage, "files": files})
+        en = SOURCES_EN.get(s.id, {})
+        out.append({**s.info.to_dict(), **en, "vintage": vintage, "vintage_en": (payload.get("data") or {}).get("vintage_en") or vintage, "files": files})
     write_web("sources.json", out)

@@ -7,6 +7,7 @@
 // restricted ground 58 (hatching on hexes), ports & airports 65, forts 66, wonders 67 (above city tiles, under the fog),
 // name plates 68 (forts and wonders laid out together, clear of city banners and City View district plaques), trade
 // routes 85 (above resources, under state names). Everything is drawn into the cached static map; nothing animates.
+import { t } from "../../i18n.js";
 import { drawRoads, drawRail, drawPort, drawAirport, drawTradeRoutes, hitRoute, ROAD_MIN_RPX } from "../../render/art/improvements.js";
 import { drawFort, drawRestricted, drawProtected, drawWonder, drawPlaque } from "../../render/art/sites.js";
 import { visibleSites, siteSize, hitSites } from "./model.js";
@@ -33,8 +34,8 @@ export function makeLayers(model, on, { tips = {}, app = null } = {}) {
   const moved = (it, html) => {
     if (!html || !it.nudged || typeof html !== "string") return html;
     const city = m.w.cityByCell.get(it.cell);
-    const where = city ? `${esc(city.name)}'s city hex` : "a city hex";
-    return `${html}<br><span class="muted">Drawn on the next hex so it stays visible; its true location falls in ${where}.</span>`;
+    const where = city ? t("layers.city_hex", { name: city.name }) : t("layers.a_city_hex");
+    return `${html}<br><span class="muted">${esc(t("layers.moved", { where }))}</span>`;
   };
   const ver = () => `v${m.version}`;
   const grid = () => m.w.grid;

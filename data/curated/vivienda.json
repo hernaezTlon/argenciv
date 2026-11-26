@@ -1,0 +1,354 @@
+{
+ "compiled": "2026-11-26",
+ "publisher": "Zonaprop (Index Zonaprop / Índice de Venta & Alquiler)",
+ "method": "Precios de oferta (avisos publicados en Zonaprop), no precios de escritura. Venta: precio medio de departamentos en dólares por m² cubierto. Alquiler: precio medio pedido por mes de un departamento de 2 ambientes (1 dormitorio) de unos 50 m², en pesos corrientes.",
+ "method_en": "Asking prices (listings published on Zonaprop), not deed prices. Sale: average price of flats in US dollars per m² of covered area. Rent: average monthly asking rent of a two-room (one-bedroom) flat of about 50 m², in current pesos.",
+ "reports": {
+  "caba_10": {
+   "url": "https://www.zonaprop.com.ar/blog/wp-content/uploads/2026/11/INDEX_CABA_REPORTE_2026-10.pdf",
+   "month": "2026-10",
+   "market": "Ciudad de Buenos Aires"
+  },
+  "caba_05": {
+   "url": "https://www.zonaprop.com.ar/blog/wp-content/uploads/2026/06/INDEX_CABA_REPORTE_2026-05.pdf",
+   "month": "2026-05",
+   "market": "Ciudad de Buenos Aires"
+  },
+  "norte_10": {
+   "url": "https://www.zonaprop.com.ar/blog/wp-content/uploads/2026/11/INDEX_GBA_NORTE_REPORTE_2026-10.pdf",
+   "month": "2026-10",
+   "market": "GBA Norte"
+  },
+  "norte_05": {
+   "url": "https://www.zonaprop.com.ar/blog/wp-content/uploads/2026/06/INDEX_GBA_NORTE_REPORTE_2026-05.pdf",
+   "month": "2026-05",
+   "market": "GBA Norte"
+  },
+  "sur_09": {
+   "url": "https://www.zonaprop.com.ar/blog/wp-content/uploads/2026/10/INDEX_GBA_SUR_REPORTE_2026-09.pdf",
+   "month": "2026-09",
+   "market": "GBA Sur"
+  },
+  "sur_05": {
+   "url": "https://www.zonaprop.com.ar/blog/wp-content/uploads/2026/06/INDEX_GBA_SUR_REPORTE_2026-05.pdf",
+   "month": "2026-05",
+   "market": "GBA Sur"
+  },
+  "oeste_10": {
+   "url": "https://www.zonaprop.com.ar/blog/wp-content/uploads/2026/11/INDEX_GBA_OESTE_REPORTE_2026-10.pdf",
+   "month": "2026-10",
+   "market": "GBA Oeste"
+  },
+  "oeste_05": {
+   "url": "https://www.zonaprop.com.ar/blog/wp-content/uploads/2026/06/INDEX_GBA_OESTE_REPORTE_2026-05.pdf",
+   "month": "2026-05",
+   "market": "GBA Oeste"
+  },
+  "rsa_10": {
+   "url": "https://www.zonaprop.com.ar/blog/wp-content/uploads/2026/11/INDEX_RSA_REPORTE_2026-10.pdf",
+   "month": "2026-10",
+   "market": "Rosario"
+  },
+  "rsa_05": {
+   "url": "https://www.zonaprop.com.ar/blog/wp-content/uploads/2026/06/INDEX_RSA_REPORTE_2026-05.pdf",
+   "month": "2026-05",
+   "market": "Rosario"
+  },
+  "mza_09": {
+   "url": "https://www.zonaprop.com.ar/blog/wp-content/uploads/2026/10/INDEX_MZA_REPORTE_2026-09.pdf",
+   "month": "2026-09",
+   "market": "Mendoza"
+  },
+  "cba_03": {
+   "url": "https://www.zonaprop.com.ar/blog/wp-content/uploads/2026/04/INDEX_CBA_REPORTE_2026-03.pdf",
+   "month": "2026-03",
+   "market": "Córdoba"
+  }
+ },
+ "zones": {
+  "caba": {
+   "name": "Ciudad de Buenos Aires",
+   "rent": {
+    "v": 909058,
+    "report": "caba_10",
+    "unit": "2 ambientes"
+   },
+   "rent_q2_2026": {
+    "v": 848509,
+    "report": "caba_05"
+   }
+  },
+  "norte": {
+   "name": "GBA Norte",
+   "rent": {
+    "v": 833582,
+    "report": "norte_10",
+    "unit": "2 ambientes"
+   },
+   "rent_q2_2026": {
+    "v": 786668,
+    "report": "norte_05"
+   }
+  },
+  "sur": {
+   "name": "GBA Sur",
+   "rent": {
+    "v": 643213,
+    "report": "sur_09",
+    "unit": "2 ambientes"
+   },
+   "rent_q2_2026": {
+    "v": 614902,
+    "report": "sur_05"
+   }
+  },
+  "oeste": {
+   "name": "GBA Oeste",
+   "rent": {
+    "v": 659223,
+    "report": "oeste_10",
+    "unit": "2 ambientes"
+   },
+   "rent_q2_2026": {
+    "v": 625037,
+    "report": "oeste_05"
+   }
+  },
+  "rsa": {
+   "name": "Rosario",
+   "rent": {
+    "v": 600803,
+    "report": "rsa_10",
+    "unit": "1 dormitorio"
+   },
+   "rent_q2_2026": {
+    "v": 565028,
+    "report": "rsa_05"
+   }
+  },
+  "mza": {
+   "name": "Mendoza (Gran Mendoza)",
+   "rent": {
+    "v": 504300,
+    "report": "mza_09",
+    "unit": "2 ambientes"
+   },
+   "rent_q2_2026": null
+  },
+  "cba": {
+   "name": "Córdoba (ciudad)",
+   "rent": {
+    "v": 619061,
+    "report": "cba_03",
+    "unit": "1 dormitorio"
+   },
+   "rent_q2_2026": null
+  }
+ },
+ "departments": {
+  "02000": {
+   "name": "Ciudad de Buenos Aires",
+   "m2_usd": 2493,
+   "report": "caba_10",
+   "zone": "caba"
+  },
+  "06861": {
+   "name": "Vicente López",
+   "m2_usd": 3045,
+   "report": "norte_10",
+   "zone": "norte"
+  },
+  "06756": {
+   "name": "San Isidro",
+   "m2_usd": 2845,
+   "report": "norte_10",
+   "zone": "norte"
+  },
+  "06805": {
+   "name": "Tigre",
+   "m2_usd": 2790,
+   "report": "norte_10",
+   "zone": "norte"
+  },
+  "06749": {
+   "name": "San Fernando",
+   "m2_usd": 2304,
+   "report": "norte_10",
+   "zone": "norte"
+  },
+  "06252": {
+   "name": "Escobar",
+   "m2_usd": 1991,
+   "report": "norte_10",
+   "zone": "norte"
+  },
+  "06638": {
+   "name": "Pilar",
+   "m2_usd": 1948,
+   "report": "norte_10",
+   "zone": "norte"
+  },
+  "06371": {
+   "name": "General San Martín",
+   "m2_usd": 1614,
+   "report": "norte_10",
+   "zone": "norte"
+  },
+  "06760": {
+   "name": "San Miguel",
+   "m2_usd": 1606,
+   "report": "norte_10",
+   "zone": "norte"
+  },
+  "06515": {
+   "name": "Malvinas Argentinas",
+   "m2_usd": 1452,
+   "report": "norte_10",
+   "zone": "norte"
+  },
+  "06412": {
+   "name": "José C. Paz",
+   "m2_usd": 1090,
+   "report": "norte_10",
+   "zone": "norte"
+  },
+  "06270": {
+   "name": "Ezeiza",
+   "m2_usd": 2011,
+   "report": "sur_09",
+   "zone": "sur"
+  },
+  "06490": {
+   "name": "Lomas de Zamora",
+   "m2_usd": 1942,
+   "report": "sur_09",
+   "zone": "sur"
+  },
+  "06658": {
+   "name": "Quilmes",
+   "m2_usd": 1822,
+   "report": "sur_09",
+   "zone": "sur"
+  },
+  "06091": {
+   "name": "Berazategui",
+   "m2_usd": 1808,
+   "report": "sur_09",
+   "zone": "sur"
+  },
+  "06028": {
+   "name": "Almirante Brown",
+   "m2_usd": 1788,
+   "report": "sur_09",
+   "zone": "sur"
+  },
+  "06260": {
+   "name": "Esteban Echeverría",
+   "m2_usd": 1694,
+   "report": "sur_09",
+   "zone": "sur"
+  },
+  "06434": {
+   "name": "Lanús",
+   "m2_usd": 1577,
+   "report": "sur_09",
+   "zone": "sur"
+  },
+  "06035": {
+   "name": "Avellaneda",
+   "m2_usd": 1500,
+   "report": "sur_09",
+   "zone": "sur"
+  },
+  "06441": {
+   "name": "La Plata",
+   "m2_usd": 1479,
+   "report": "sur_09",
+   "zone": "sur"
+  },
+  "06274": {
+   "name": "Florencio Varela",
+   "m2_usd": 1477,
+   "report": "sur_09",
+   "zone": "sur"
+  },
+  "06410": {
+   "name": "Ituzaingó",
+   "m2_usd": 2087,
+   "report": "oeste_10",
+   "zone": "oeste"
+  },
+  "06568": {
+   "name": "Morón",
+   "m2_usd": 1593,
+   "report": "oeste_10",
+   "zone": "oeste"
+  },
+  "06539": {
+   "name": "Merlo",
+   "m2_usd": 1549,
+   "report": "oeste_10",
+   "zone": "oeste"
+  },
+  "06427": {
+   "name": "La Matanza",
+   "m2_usd": 1514,
+   "report": "oeste_10",
+   "zone": "oeste"
+  },
+  "06840": {
+   "name": "Tres de Febrero",
+   "m2_usd": 1498,
+   "report": "oeste_10",
+   "zone": "oeste"
+  },
+  "06408": {
+   "name": "Hurlingham",
+   "m2_usd": 1305,
+   "report": "oeste_10",
+   "zone": "oeste"
+  },
+  "06560": {
+   "name": "Moreno",
+   "m2_usd": 1228,
+   "report": "oeste_10",
+   "zone": "oeste"
+  },
+  "82084": {
+   "name": "Rosario",
+   "m2_usd": 1897,
+   "report": "rsa_10",
+   "zone": "rsa"
+  },
+  "50021": {
+   "name": "Godoy Cruz",
+   "m2_usd": 1252,
+   "report": "mza_09",
+   "zone": "mza"
+  },
+  "50007": {
+   "name": "Capital (Ciudad de Mendoza)",
+   "m2_usd": 1198,
+   "report": "mza_09",
+   "zone": "mza"
+  },
+  "50028": {
+   "name": "Guaymallén",
+   "m2_usd": 960,
+   "report": "mza_09",
+   "zone": "mza"
+  },
+  "50049": {
+   "name": "Las Heras",
+   "m2_usd": 834,
+   "report": "mza_09",
+   "zone": "mza"
+  },
+  "14014": {
+   "name": "Capital (Córdoba)",
+   "m2_usd": 1474,
+   "report": "cba_03",
+   "zone": "cba"
+  }
+ }
+}

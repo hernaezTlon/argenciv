@@ -26,6 +26,19 @@ CATALOG = [
     ("aqueduct", "Energía y agua", "utilities", "#5aa88a", "Ciudad de servicios", False),
     ("granary", "Granero", "agriculture", "#8fbf4a", "Ciudad agropecuaria", False),
 ]
+# English twins: (district name, badge label); branch names for the descriptions.
+CATALOG_EN = {
+    "industrial_zone": ("Industrial zone", "Industrial city"), "commercial_hub": ("Commercial hub", "Commercial city"),
+    "government_plaza": ("Civic plaza", "Administrative city"), "entertainment_complex": ("Leisure quarter", "Tourist city"),
+    "harbor": ("Harbour", "Port city"), "campus": ("Campus", "Education and health city"),
+    "aqueduct": ("Power and water", "Utilities city"), "granary": ("Granary", "Farming city"),
+}
+BRANCH = {
+    "manufacturing": ("la industria manufacturera", "manufacturing"), "commerce": ("el comercio", "commerce"),
+    "public_admin": ("la administración pública", "public administration"), "hospitality": ("hoteles y restaurantes", "hotels and restaurants"),
+    "transport": ("transporte y almacenamiento", "transport and storage"), "edu_salud": ("enseñanza y salud públicas", "public education and health"),
+    "utilities": ("electricidad, gas y agua", "electricity, gas and water"), "agriculture": ("el agro", "agriculture"),
+}
 
 
 def build() -> None:
@@ -83,10 +96,14 @@ def build() -> None:
         if pick:
             d = max(pick, key=lambda d: d["lq"])
             cat = next(c for c in CATALOG if c[0] == d["id"])
-            label = "Ciudad capital" if city.get("capital") and d["id"] == "government_plaza" else cat[4]
+            cap = city.get("capital") and d["id"] == "government_plaza"
+            label = "Ciudad capital" if cap else cat[4]
+            lq_es = f"{d['lq']:.1f}".replace(".", ",")
             badge = {
-                "id": d["id"], "label": label, "district": d["id"], "basis": "censo",
-                "text": f"{cat[1]}: {d['lq']:.1f}× la proporción nacional de ocupados en esa rama (Censo 2022, P33).",
+                "id": d["id"], "label": label, "label_en": "Capital city" if cap else CATALOG_EN[d["id"]][1],
+                "district": d["id"], "basis": "censo",
+                "text": f"{cat[1]}: {lq_es}× la proporción nacional de ocupados en esa rama (Censo 2022, P33).",
+                "text_en": f"{CATALOG_EN[d['id']][0]}: {d['lq']:.1f}× the national share of workers in that industry (2022 Census, P33).",
             }
         out_cities[city["id"]] = {
             "emp": emp, "avg_pay": None, "counties": [len(city.get("counties") or []), len(city.get("counties") or [])],
@@ -96,6 +113,7 @@ def build() -> None:
     write_web("districts.json", {
         "version": 1,
         "vintage": "Censo 2022, rama de actividad P33",
+        "vintage_en": "2022 Census, industry of employment (P33)",
         "year": 2022,
         "sources": ["indec_census"],
         "rule": {
@@ -105,11 +123,17 @@ def build() -> None:
             "text": "Un distrito aparece cuando la rama (P33) tiene cociente de localización ≥ 1,25 y al menos 1.000 ocupados. "
             "El puerto además necesita un hexágono costero. La insignia es la rama con LQ ≥ 2 y al menos 8% de los ocupados; "
             "si ninguna llega, se usa la más fuerte. P33 cuenta donde vive la gente, no donde está el establecimiento, "
-            "y no separa oficios finos: no es el QCEW del mapa de Estados Unidos.",
+            "y no separa oficios finos.",
+            "text_en": "A district appears when the industry (P33) has a location quotient ≥ 1.25 and at least 1,000 workers. "
+            "The harbour also needs a coastal hex. The badge is the industry with LQ ≥ 2 and at least 8% of workers; "
+            "if none qualifies, the strongest one is used. P33 counts where people live, not where the workplace is, "
+            "and doesn't split detailed trades.",
         },
         "catalog": [
-            {"id": i, "name": n, "icon": "d-" + i, "color": col, "naics": [key], "own": [], "sub": {},
-             "badge": {"id": i, "label": badge}, "description": f"Ocupados en {key} (Censo 2022, P33).", "caveat": None}
+            {"id": i, "name": n, "name_en": CATALOG_EN[i][0], "icon": "d-" + i, "color": col, "naics": [key], "own": [], "sub": {},
+             "badge": {"id": i, "label": badge, "label_en": CATALOG_EN[i][1]},
+             "description": f"Ocupados en {BRANCH[key][0]} (Censo 2022, P33).",
+             "description_en": f"Workers in {BRANCH[key][1]} (2022 Census, P33).", "caveat": None}
             for i, n, key, col, badge, _coast in CATALOG
         ],
         "industries": {},

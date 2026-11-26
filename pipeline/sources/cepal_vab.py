@@ -90,6 +90,7 @@ class CepalVab(Source):
             raise RuntimeError(f"CEPAL VAB: jurisdictions missing from the workbook: {missing}")
         return {
             "vintage": f"CEPAL–MECON, VAB a precios básicos por jurisdicción {years[0]}–{years[-1]}, millones de pesos de 2004",
+            "vintage_en": f"ECLAC–MECON, GVA at basic prices by jurisdiction {years[0]}–{years[-1]}, millions of 2004 pesos",
             "_files": [FILE],
             "unit": "millones de pesos de 2004",
             "years": years,

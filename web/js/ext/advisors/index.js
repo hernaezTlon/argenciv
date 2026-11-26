@@ -13,27 +13,27 @@ import { frameNation } from "./core/frame.js";
 import { esc, el } from "./core/util.js";
 import { icon } from "../../ui/icon.js";
 import { versioned } from "../../app/assets.js";
+import { t } from "../../i18n.js";
 
+const A = (id, color, dark, load) => ({ id, name: t(`adv.${id}.name`), role: t(`adv.${id}.role`), blurb: t(`adv.${id}.blurb`), color, dark, load });
 export const ADVISORS = [
-  { id: "energy", name: "Energía y recursos", role: "Ministro de Energía", color: "#d98a2b", dark: "#3a1f08", blurb: "De dónde sale la energía y qué hay bajo tierra.", load: () => import("./views/energy.js") },
-  { id: "economy", name: "Economía", role: "Tesorero", color: "#c9a43a", dark: "#3a2c08", blurb: "Quién produce qué: el producto y las ciudades que lideran.", load: () => import("./views/economy.js") },
-  { id: "people", name: "Gente", role: "Guardián del censo", color: "#c46a4f", dark: "#3a140c", blurb: "Dónde vive la gente, cómo crece y qué edad tiene.", load: () => import("./views/people.js") },
-  { id: "prosperity", name: "Prosperidad", role: "Mayordomo", color: "#3f9c82", dark: "#082a22", blurb: "Trabajo y desocupación. Ingresos y alquileres no están en el censo público usado acá.", load: () => import("./views/prosperity.js") },
-  { id: "knowledge", name: "Conocimiento", role: "Sabio", color: "#4a86d6", dark: "#0a1c3a", blurb: "Universidad completa y la rama de educación y salud.", load: () => import("./views/knowledge.js") },
-  { id: "land", name: "Tierra", role: "Agrimensor", color: "#6e9a3c", dark: "#18280a", blurb: "Bosque, cultivo y ciudad: lo que cubre el hexágono.", load: () => import("./views/land.js") },
-  { id: "military", name: "Defensa", role: "General", color: "#8796ab", dark: "#141b26", blurb: "No hay un inventario abierto de bases equivalente al de Estados Unidos.", load: () => import("./views/military.js") },
-  { id: "commerce", name: "Comercio", role: "Maestro de rutas", color: "#2fa4b8", dark: "#062630", blurb: "Rutas, ferrocarril, puertos y aeropuertos.", load: () => import("./views/commerce.js") },
-  { id: "culture", name: "Cultura", role: "Guardián de maravillas", color: "#c25b9a", dark: "#2e0c22", blurb: "Parques nacionales y otras áreas protegidas.", load: () => import("./views/culture.js") },
-  { id: "explorer", name: "Explorador", role: "Cartógrafo", color: "#9a7bc9", dark: "#1e1236", blurb: "Cualquier columna, de provincias, ciudades o departamentos.", load: () => import("./views/explorer.js") },
+  A("economy", "#c9a43a", "#3a2c08", () => import("./views/economy.js")),
+  A("prosperity", "#3f9c82", "#082a22", () => import("./views/prosperity.js")),
+  A("people", "#c46a4f", "#3a140c", () => import("./views/people.js")),
+  A("knowledge", "#4a86d6", "#0a1c3a", () => import("./views/knowledge.js")),
+  A("land", "#6e9a3c", "#18280a", () => import("./views/land.js")),
+  A("energy", "#d98a2b", "#3a1f08", () => import("./views/energy.js")),
+  A("commerce", "#2fa4b8", "#062630", () => import("./views/commerce.js")),
+  A("culture", "#c25b9a", "#2e0c22", () => import("./views/culture.js")),
+  A("explorer", "#9a7bc9", "#1e1236", () => import("./views/explorer.js")),
 ];
 const byId = new Map(ADVISORS.map((a) => [a.id, a]));
 // The council picker groups its advisors (any advisor not listed here is added to the last group).
 const COUNCIL = (() => {
   const g = [
-    { label: "Riqueza y trabajo", ids: ["economy", "prosperity", "commerce", "energy"] },
-    { label: "Gente y tierra", ids: ["people", "knowledge", "culture", "land"] },
-    { label: "Defensa", ids: ["military"] },
-    { label: "Preguntas propias", ids: ["explorer"] },
+    { label: t("adv.council.wealth"), ids: ["economy", "prosperity", "commerce", "energy"] },
+    { label: t("adv.council.people"), ids: ["people", "knowledge", "culture", "land"] },
+    { label: t("adv.council.own"), ids: ["explorer"] },
   ];
   const listed = new Set(g.flatMap((x) => x.ids));
   g[g.length - 1].ids.push(...ADVISORS.filter((a) => !listed.has(a.id)).map((a) => a.id));
@@ -70,18 +70,18 @@ export function install(app) {
 
   // --- top-bar button ---------------------------------------------------------------------------------------------
   const btn = app.ui.addTopButton({
-    id: "btn-advisors", icon: "g-people", label: "Consejo", title: "Consejo: explorar los datos del mapa",
+    id: "btn-advisors", icon: "g-people", label: t("adv.btn"), title: t("adv.btn_title"),
     onClick: () => (app.mode === "advisor" ? app.setMode(null) : app.setMode("advisor", { id: lastId })),
   });
   if (btn) {
-    btn.innerHTML = `<svg class="icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5 3 7v2h18V7z" fill="currentColor"/><path d="M5 10.5h2.6v7H5zM10.7 10.5h2.6v7h-2.6zM16.4 10.5H19v7h-2.6zM3.5 19h17v2.5h-17z" fill="currentColor"/></svg><span class="lbl">Consejo</span>`;
+    btn.innerHTML = `<svg class="icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5 3 7v2h18V7z" fill="currentColor"/><path d="M5 10.5h2.6v7H5zM10.7 10.5h2.6v7h-2.6zM16.4 10.5H19v7h-2.6zM3.5 19h17v2.5h-17z" fill="currentColor"/></svg><span class="lbl">${esc(t("adv.btn"))}</span>`;
     btn.setAttribute("aria-pressed", "false");
   }
   app.on("mode", ({ name }) => btn?.setAttribute("aria-pressed", String(name === "advisor")));
 
   // --- dock shell -------------------------------------------------------------------------------------------------
   function shell() {
-    dock = app.ui.dock("left", { width: dockW(), label: "Advisors" });
+    dock = app.ui.dock("left", { width: dockW(), label: t("adv.council.title") });
     if (dock.querySelector(".adv-root")) return dock.querySelector(".adv-root");
     dock.innerHTML = "";
     dock.classList.add("adv-dock");
@@ -89,9 +89,9 @@ export function install(app) {
     root.innerHTML = `
       <div class="adv-grip" aria-hidden="true"></div>
       <header class="adv-head">
-        <button type="button" class="adv-council-btn" data-adv="council" title="All advisors">${icon("g-people", "👥", { size: 14 })}<span>Council</span></button>
-        <nav class="adv-tabs" role="tablist" aria-label="Advisors">${ADVISORS.map((a) => `<button type="button" role="tab" data-adv="${a.id}" aria-selected="false" title="${esc(`${a.name}: ${a.role}`)}" style="--adv:${a.color}">${emblem(a, 30)}<span class="sr-only">${esc(a.name)}</span></button>`).join("")}</nav>
-        <button type="button" class="icon-btn adv-close" aria-label="Close the advisors (Esc)" title="Close (Esc)">${icon("close", "✕", { size: 12 })}</button>
+        <button type="button" class="adv-council-btn" data-adv="council" title="${esc(t("adv.council.all"))}">${icon("g-people", "👥", { size: 14 })}<span>${esc(t("adv.council.btn"))}</span></button>
+        <nav class="adv-tabs" role="tablist" aria-label="${esc(t("adv.council.title"))}">${ADVISORS.map((a) => `<button type="button" role="tab" data-adv="${a.id}" aria-selected="false" title="${esc(`${a.name}: ${a.role}`)}" style="--adv:${a.color}">${emblem(a, 30)}<span class="sr-only">${esc(a.name)}</span></button>`).join("")}</nav>
+        <button type="button" class="icon-btn adv-close" aria-label="${esc(t("adv.close_aria"))}" title="${esc(t("adv.close"))}">${icon("close", "✕", { size: 12 })}</button>
       </header>
       <div class="adv-main" tabindex="-1"></div>`;
     dock.appendChild(root);
@@ -165,13 +165,13 @@ export function install(app) {
       main.querySelectorAll(".adv-card").forEach((c) => c.addEventListener("click", () => switchTo(c.dataset.adv)));
       return;
     }
-    main.innerHTML = `${titleHtml(adv)}<div class="adv-body"><div class="adv-loading">The ${esc(adv.role.toLowerCase())} is gathering the figures…</div></div>`;
+    main.innerHTML = `${titleHtml(adv)}<div class="adv-body"><div class="adv-loading">${esc(t("adv.loading", { role: adv.role }))}</div></div>`;
     let mod;
     try {
       [mod] = await Promise.all([adv.load(), ensureData()]);
     } catch (err) {
       console.error(err);
-      if (my === token) main.querySelector(".adv-body").innerHTML = `<p class="adv-empty pad">This advisor could not load (${esc(err.message || err)}).</p>`;
+      if (my === token) main.querySelector(".adv-body").innerHTML = `<p class="adv-empty pad">${esc(t("adv.load_failed", { e: err.message || err }))}</p>`;
       return;
     }
     if (my !== token || app.mode !== "advisor") return;
@@ -219,7 +219,7 @@ export function install(app) {
       a.api = (await mod.mount(ctx)) || {};
     } catch (err) {
       console.error(`advisor "${adv.id}" failed`, err);
-      body.insertAdjacentHTML("beforeend", `<p class="adv-empty pad">Something went wrong drawing this advisor.</p>`);
+      body.insertAdjacentHTML("beforeend", `<p class="adv-empty pad">${esc(t("adv.draw_failed"))}</p>`);
       a.api = {};
     }
     loading?.remove();
@@ -245,11 +245,11 @@ export function install(app) {
   }
 
   function councilHtml() {
-    return `<div class="adv-title council"><div class="adv-titles"><div class="adv-kind">Your council</div><h2>Advisors</h2>
-      <p>Each advisor opens a dashboard on one part of the real economy. Hover anything to see it on the map; hover the map to find it in the charts; click to drill in.</p></div></div>
+    return `<div class="adv-title council"><div class="adv-titles"><div class="adv-kind">${esc(t("adv.council.kind"))}</div><h2>${esc(t("adv.council.title"))}</h2>
+      <p>${esc(t("adv.council.intro"))}</p></div></div>
       ${COUNCIL.map((g) => `<h4 class="adv-council-h">${esc(g.label)}</h4><div class="adv-council">${g.ids.map((id) => byId.get(id)).filter(Boolean).map((a) => `<button type="button" class="adv-card" data-adv="${a.id}" style="--adv:${a.color}">
         ${emblem(a, 48)}<span class="t"><span class="r">${esc(a.role)}</span><b>${esc(a.name)}</b><span class="d">${esc(a.blurb)}</span></span></button>`).join("")}</div>`).join("")}
-      <p class="adv-note pad">All figures are public data: Census ACS and population estimates, BEA GDP, BLS QCEW, EIA and MSHA site lists, USGS land cover, DoD installation and spending files, FHWA freight flows, USACE and FAA traffic, NPS visits, NSF research spending, the U.S. Religion Census, CDC PLACES, FEMA and NOAA. Each dashboard lists its sources and caveats at the bottom.</p>`;
+      <p class="adv-note pad">${esc(t("adv.council.foot"))}</p>`;
   }
 
   // --- map → dashboard --------------------------------------------------------------------------------------------

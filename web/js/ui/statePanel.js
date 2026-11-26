@@ -1,10 +1,12 @@
 import { css } from "../color.js";
 import { esc, popShort } from "../format.js";
+import { t } from "../i18n.js";
 import { isCapital } from "../world.js";
-import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel, economy, recent, terceros, poverty } from "./infoPanel.js";
+import { yieldGrid, work, housing, industries, gdpRow, popLine, growthSpan, showPanel, economy, recent, terceros, poverty } from "./infoPanel.js";
+import { sourcesFoot } from "./cityPanel.js";
 
 /**
- * Opens the panel for state `idx` (index into world.json states / states.json).
+ * Opens the panel for province `idx` (index into world.json states / states.json).
  * ctx: {w, nation, states (states.json or null), cities, onClose, onPedia, onCity(city)}
  */
 export function openStatePanel(idx, ctx) {
@@ -15,7 +17,7 @@ export function openStatePanel(idx, ctx) {
   let st = ctx.states?.[idx];
   if (st && geo.fips && st.fips && st.fips !== geo.fips) st = ctx.states.find((s) => s.fips === geo.fips);
   st = st || { ...geo };
-  const name = st.name || geo.name || "Provincia";
+  const name = st.name || geo.name || t("panel.province");
   const abbr = st.abbr || geo.abbr || "";
   const count = ctx.states?.length || w.raw.states.length;
 
@@ -29,29 +31,28 @@ export function openStatePanel(idx, ctx) {
             <span class="cr-pop">${popShort(c.population)}</span><span class="cr-go" aria-hidden="true">›</span></button>`;
         })
         .join("")}</div>`
-    : `<p class="muted">No hay ciudades de esta provincia en los datos.</p>`;
+    : `<p class="muted">${esc(t("panel.no_cities"))}</p>`;
 
   const hasEcon = st.population != null || st.yields;
   showPanel({
     kind: "state",
     stripe: css(w.stateColor[idx] || [190, 190, 190]),
     title: name,
-    sub: `${esc(abbr)}${geo.fips ? ` · FIPS ${esc(geo.fips)}` : ""}`,
+    sub: `${esc(abbr)}${geo.fips ? ` · ${esc(t("panel.indec_code", { c: geo.fips }))}` : ""}`,
     headExtra: hasEcon ? popLine(st, growthSpan(st, n)) : "",
     sections: [
-      st.yields && { title: "Rendimientos · puesto entre provincias", html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count)}</div>` },
-      hasEcon && { title: "Economía", html: economy(st, n, st.econ_ranks, count) },
-      hasEcon && "act_2025" in st && { title: "Coyuntura 2025–2026", html: recent(st, n, st.econ_ranks, count) },
-      "pobreza_aglomerados" in st && { title: "Pobreza e indigencia (INDEC)", html: poverty(st, n) },
-      st.terceros && { title: "Estimaciones y proyecciones privadas", html: terceros(st, nation) },
-      hasEcon && { title: "Trabajo y vivienda", html: amenities(st, n) + gdpRow(st) },
-      st.jobs && { title: "Principales ramas · dónde trabaja la gente", html: industries(st, nation, 8) },
-      { title: "Ciudades más grandes", html: cityRows },
-      !hasEcon && { title: "Datos", html: `<p class="muted">Faltan las estadísticas provinciales en esta versión de los datos (no está states.json).</p>` },
+      st.yields && { title: t("panel.s_yields_rank"), html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count)}</div>` },
+      hasEcon && { title: t("panel.s_economy"), html: economy(st, n, st.econ_ranks, count) },
+      hasEcon && "act_2025" in st && { title: t("panel.s_recent"), html: recent(st, n, st.econ_ranks, count) },
+      "pobreza_aglomerados" in st && { title: t("panel.s_poverty"), html: poverty(st, n) },
+      st.terceros && { title: t("panel.s_terceros"), html: terceros(st, nation) },
+      hasEcon && { title: t("panel.s_housing"), html: work(st, n) + housing(st, nation, { province: st.fips || geo.fips }) + gdpRow(st) },
+      st.jobs && { title: t("panel.s_top_industries"), html: industries(st, nation, 8) },
+      { title: t("panel.s_cities"), html: cityRows },
+      !hasEcon && { title: t("panel.s_data"), html: `<p class="muted">${esc(t("panel.no_states_json"))}</p>` },
     ],
-    foot: `Fuente: ${esc(nation.vintage)}${nation.gdp_vintage ? `; PBI: ${esc(nation.gdp_vintage)}` : ""}${
-      nation.pbg_vintage ? `; PBG: ${esc(nation.pbg_vintage)}` : ""}${nation.ipcf_vintage ? `; ingreso: ${esc(nation.ipcf_vintage)}` : ""}${
-      nation.act_vintage ? `; actividad (experimental): ${esc(nation.act_vintage)}` : ""}${nation.oede_vintage ? `; empleo y salarios: ${esc(nation.oede_vintage)}` : ""}${nation.pobreza_vintage ? `; pobreza: ${esc(nation.pobreza_vintage)}` : ""}. Puestos entre las ${count} jurisdicciones (1 = más alto).`,
+    foot: `${sourcesFoot(nation, [["panel.src_census", "vintage"], ["panel.src_pbg", "pbg_vintage"], ["panel.src_income", "ipcf_vintage"],
+      ["panel.src_activity", "act_vintage"], ["panel.src_wages", "oede_vintage"], ["panel.src_poverty", "pobreza_vintage"], ["panel.src_housing", "vivienda_vintage"]])} ${esc(t("panel.rank_foot", { n: count }))}`,
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
     wire(panel) {

@@ -125,3 +125,8 @@ web/data/          generated JSON the browser loads
 docs/DATA_CONTRACTS.md   the original file shapes
 SOURCES.md         every dataset, URL and license
 ```
+
+## Language
+
+The site reads in Spanish or English, never a mix. The ES | EN switch in the top bar sets it; the choice is kept in `localStorage` (`argenciv.lang`) and in the link (`?lang=en`). Without either, the browser language decides (Spanish unless it is English). Every UI string lives in the dictionary under `web/js/i18n/` (one `[es, en]` pair per key); data files carry `_en` twins that `localizeData()` swaps in for English. `python3 tools/i18n_audit.py` flags any UI literal that bypasses the dictionary and any key missing a language.
+

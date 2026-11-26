@@ -20,7 +20,8 @@
 // blitted, so panning costs one drawImage per banner.
 import { css, luminance, shade } from "../color.js";
 import { drawIcon, hasIcon } from "../icons.js";
-import { compact, popShort } from "../ext/cityView/fmt.js"; // format.js plus a 1000K → 1.0M roll-over fix
+import { compact, popShort } from "../ext/cityView/fmt.js";
+import { signed } from "../format.js"; // format.js plus a 1000K → 1.0M roll-over fix
 import { isCapital } from "../world.js";
 import { cityIsDot } from "./art/city.js";
 
@@ -148,12 +149,13 @@ function measure(ctx, city, yields, nation, L) {
   const chevW = growth == null ? 0 : L.chev + 3;
   const capW = Math.ceil(Math.max(L.capMin, popW + chevW + 14));
   ctx.font = L.yieldFont;
-  const parts = (yields || []).map((yd) => {
+  // A yield the sources do not have for cities (GDP) is left off the plate rather than drawn as a dash.
+  const parts = (yields || []).filter((yd) => Number.isFinite(city.yields?.[yd.key])).map((yd) => {
     const t = compact(city.yields?.[yd.key]);
     return { yd, t, w: ctx.measureText(t).width };
   });
   const yieldsW = parts.reduce((a, p) => a + L.yieldIcon + 2 + p.w + L.yieldGap, 0) - L.yieldGap;
-  const growthTxt = growth == null ? "" : `${growth >= 0 ? "+" : "−"}${Math.abs(growth * 100).toFixed(1)}%`;
+  const growthTxt = growth == null ? "" : signed(growth);
   const growthW = growthTxt ? ctx.measureText(growthTxt).width : 0;
   ctx.restore();
   const spec = specialty(city, nation);

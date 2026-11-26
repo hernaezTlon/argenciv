@@ -52,6 +52,10 @@ def _semester(y, m):
     return f"{'2.º' if m == 3 else '1.er'} semestre {y - 1 if m == 3 else y}"
 
 
+def _semester_en(y, m):
+    return f"{'2nd' if m == 3 else '1st'} half of {y - 1 if m == 3 else y}"
+
+
 def _num(v):
     try:
         return float(v)
@@ -133,10 +137,13 @@ class IndecPobreza(Source):
         if missing:
             raise RuntimeError(f"INDEC poverty: aglomerados not found in Cuadro 4.1: {missing}")
         period = _semester(*e)
+        period_en = _semester_en(*e)
         return {
             "vintage": f"INDEC, EPH, incidencia de la pobreza y la indigencia, {period}",
+            "vintage_en": f"INDEC, EPH, incidence of poverty and indigence, {period_en}",
             "_files": [self._file(*e)],
             "period": period,
+            "period_en": period_en,
             "aglomerados": {c: {"name": AGLOMERADOS[int(c)][0], "province": AGLOMERADOS[int(c)][1],
                                 "pobreza": pa[c], "indigencia": ia.get(c)} for c in sorted(pa, key=int)},
             "regions": {k: {"pobreza": pr[k], "indigencia": ir.get(k)} for k in pr},

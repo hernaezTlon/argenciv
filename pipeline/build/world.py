@@ -28,31 +28,48 @@ LAND, OCEAN, COAST, LAKE = range(4)
 TIDAL_SEA_SHARE = 0.5  # share of ETOPO samples below 0 m that keeps a sea-centred hex as water
 COAST_DEPTH_M = -200
 WATER_TABLE = [
-    {"id": LAND, "name": "Land", "rule": "At least 4 of the hex's 7 sample points (centre + 6) fall on Census state or Natural Earth country outlines, unless the centre is sea and the ETOPO1 mean is at or below sea level, or at least half its ETOPO1 samples are (tidal bays such as the Chesapeake stay water)."},
-    {"id": OCEAN, "name": "Ocean", "color": "#1b4266", "rule": "Sea deeper than 200 m and not next to land."},
-    {"id": COAST, "name": "Coast", "color": "#2d6d97", "rule": "Sea next to a land hex, or shallower than 200 m (ETOPO1 mean)."},
-    {"id": LAKE, "name": "Lake", "color": "#3a80b0", "rule": "Water hex (most of its 7 sample points off land) with Natural Earth 1:50m lake points that outnumber sea points, or above sea level."},
+    {"id": LAND, "name": "Tierra", "name_en": "Land",
+     "rule": "Al menos 4 de los 7 puntos de muestra del hexágono (centro + 6) caen dentro de los límites provinciales del IGN o de los países de Natural Earth, salvo que el centro sea mar y la media de ETOPO1 esté a nivel del mar o por debajo, o lo esté al menos la mitad de sus muestras (así las bahías y los estuarios siguen siendo agua).",
+     "rule_en": "At least 4 of the hex's 7 sample points (centre + 6) fall inside IGN province outlines or Natural Earth country outlines, unless the centre is sea and the ETOPO1 mean is at or below sea level, or at least half its samples are (so bays and estuaries stay water)."},
+    {"id": OCEAN, "name": "Océano", "name_en": "Ocean", "color": "#1b4266",
+     "rule": "Mar de más de 200 m de profundidad que no toca tierra.", "rule_en": "Sea deeper than 200 m and not next to land."},
+    {"id": COAST, "name": "Costa", "name_en": "Coast", "color": "#2d6d97",
+     "rule": "Mar junto a un hexágono de tierra, o de menos de 200 m de profundidad (media de ETOPO1).",
+     "rule_en": "Sea next to a land hex, or shallower than 200 m (ETOPO1 mean)."},
+    {"id": LAKE, "name": "Lago", "name_en": "Lake", "color": "#3a80b0",
+     "rule": "Hexágono de agua (la mayoría de sus 7 puntos fuera de tierra) con más puntos en lagos de Natural Earth 1:50m que en el mar, o por encima del nivel del mar.",
+     "rule_en": "Water hex (most of its 7 sample points off land) with more Natural Earth 1:50m lake points than sea points, or above sea level."},
 ]
 
 WATER_NOTE = (
-    "Census 1:20M state outlines and Natural Earth 1:50m country and lake outlines don't meet exactly. A sea hex whose "
-    "ETOPO1 mean is above sea level (and under half of its samples below it) becomes land when at least 4 of its 6 neighbours are land, or when it touches both "
-    "US and foreign land; it takes the neighbours' majority owner. Narrow reservoirs that cover less than half a hex "
-    "are land, and their river is drawn through them. Tidal bays stay water when the hex centre is sea and its "
-    "ETOPO1 mean is at or below sea level or at least half of its ETOPO1 samples are. A sea hex's "
-    "elevation is the mean of its ETOPO1 samples below sea level (its water depth)."
+    "Los límites provinciales del IGN y los contornos de países y lagos de Natural Earth 1:50m no coinciden exactamente. Un hexágono de mar "
+    "cuya media de ETOPO1 está sobre el nivel del mar (y menos de la mitad de sus muestras por debajo) pasa a tierra cuando al menos 4 de sus 6 vecinos son tierra, "
+    "o cuando toca tierra argentina y extranjera a la vez; toma la jurisdicción mayoritaria de los vecinos. Los embalses angostos que cubren menos de medio hexágono "
+    "son tierra, y su río se dibuja encima. La elevación de un hexágono de mar es la media de sus muestras de ETOPO1 bajo el nivel del mar (su profundidad)."
+)
+WATER_NOTE_EN = (
+    "IGN province outlines and Natural Earth 1:50m country and lake outlines don't meet exactly. A sea hex whose ETOPO1 mean is above sea level "
+    "(and under half of its samples below it) becomes land when at least 4 of its 6 neighbours are land, or when it touches both Argentine and foreign land; "
+    "it takes the neighbours' majority owner. Narrow reservoirs that cover less than half a hex are land, and their river is drawn through them. "
+    "A sea hex's elevation is the mean of its ETOPO1 samples below sea level (its water depth)."
 )
 
 FLAT, HILLS, MOUNTAINS, PEAKS = range(4)
 LAND_MIN_ALT_M = -100  # ETOPO samples below this inside a land hex are treated as sea floor
 RELIEF_TABLE = [
-    {"id": FLAT, "name": "Flat", "rule": "Elevation standard deviation inside the hex under 85 m."},
-    {"id": HILLS, "name": "Hills", "rule": "Elevation standard deviation ≥ 85 m."},
-    {"id": MOUNTAINS, "name": "Mountains", "rule": "Elevation standard deviation ≥ 260 m, or mean elevation ≥ 2,300 m."},
-    {"id": PEAKS, "name": "Peaks", "rule": "Mean elevation ≥ 2,700 m (alpine)."},
+    {"id": FLAT, "name": "Llano", "name_en": "Flat", "rule": "Desvío estándar de la altura dentro del hexágono menor que 85 m.",
+     "rule_en": "Elevation standard deviation inside the hex under 85 m."},
+    {"id": HILLS, "name": "Colinas", "name_en": "Hills", "rule": "Desvío estándar de la altura ≥ 85 m.", "rule_en": "Elevation standard deviation ≥ 85 m."},
+    {"id": MOUNTAINS, "name": "Montañas", "name_en": "Mountains", "rule": "Desvío estándar de la altura ≥ 260 m, o altura media ≥ 2.300 m.",
+     "rule_en": "Elevation standard deviation ≥ 260 m, or mean elevation ≥ 2,300 m."},
+    {"id": PEAKS, "name": "Cumbres", "name_en": "Peaks", "rule": "Altura media ≥ 2.700 m (alta montaña).", "rule_en": "Mean elevation ≥ 2,700 m (alpine)."},
 ]
 RELIEF_NOTE = (
-    "From ETOPO1 samples (~9 km apart, about 20 per hex) with altitude ≥ -100 m, so bays and sea floor don't "
+    "Sale de las muestras de ETOPO1 (cada ~9 km, unas 20 por hexágono) con altura ≥ −100 m, para que las bahías y el fondo del mar no cuenten; "
+    "si ninguna califica se usan todas. Los hexágonos de agua son siempre llanos."
+)
+RELIEF_NOTE_EN = (
+    "From ETOPO1 samples (~9 km apart, about 20 per hex) with altitude ≥ −100 m, so bays and sea floor don't "
     "count; all samples are used if none qualify. Water hexes are always flat."
 )
 
@@ -71,11 +88,29 @@ COVER = [
     (10, "barren", "Suelo desnudo", "#bfae95", [], "Sin capa equivalente en esta versión."),
     (11, "ice", "Hielo y nieve", "#e8eef2", [], "La muestra más alta de ETOPO1 llega a 4.500 m, o a 1.800 m al sur de 46°S (hielos patagónicos)."),
 ]
+COVER_EN = {
+    1: ("Deciduous forest", "Reserved: the IGN vegetation layer does not separate deciduous trees."),
+    2: ("Forest", "IGN tree-cover polygon, north of 28°S or west of 68°W."),
+    3: ("Mixed forest", "IGN tree-cover polygon in the rest of the country."),
+    4: ("Scrub and steppe", "No equivalent layer in this version."),
+    5: ("Grassland", "No equivalent layer in this version."),
+    6: ("Pasture", "No equivalent layer in this version."),
+    7: ("Cropland", "The IGN cropland polygon is the majority class of the samples."),
+    8: ("Wetland", "No equivalent layer in this version."),
+    9: ("Urban", f"At least {URBAN_MIN_PCT}% of the samples fall in a Natural Earth urban area."),
+    10: ("Bare ground", "No equivalent layer in this version."),
+    11: ("Ice and snow", "The highest ETOPO1 sample reaches 4,500 m, or 1,800 m south of 46°S (Patagonian ice fields)."),
+}
 COVER_NOTE = (
-    "No hay un raster nacional tipo NLCD en abierto que esta versión haya podido bajar sin clave. "
+    "No hay un raster nacional de cobertura del suelo en abierto que esta versión haya podido bajar sin clave. "
     "La cobertura sale de los polígonos del IGN (cultivo y vegetación arbórea) y de las áreas urbanas de Natural Earth, "
     "muestreados cada 8 km dentro del hexágono. Donde no hay polígono, la clase queda en 0 (desconocida) y el dibujo "
     "usa solo el relieve. El hielo es una regla de altura de ETOPO1, no un inventario de glaciares."
+)
+COVER_NOTE_EN = (
+    "No open national land-cover raster could be downloaded without a key for this version. Cover comes from IGN polygons "
+    "(cropland and tree cover) and Natural Earth urban areas, sampled every 8 km inside the hex. Where there is no polygon the class is 0 "
+    "(unknown) and the drawing uses relief only. Ice is an ETOPO1 altitude rule, not a glacier inventory."
 )
 # Groups competing for the dominant cover (urban is decided by its threshold first).
 GROUPS = {
@@ -543,8 +578,9 @@ def build() -> None:
             if len(pts) >= 2:
                 rivers.append({"name": name, "rank": rank, "pts": [round(v, 1) for p in pts for v in p]})
 
-    cover_table = [{"id": 0, "key": "none", "name": "None", "rule": "Water, foreign land, or no NLCD land pixels."}] + [
-        {"id": cid, "key": key, "name": name, "color": color, "nlcd": codes, "rule": rule}
+    cover_table = [{"id": 0, "key": "none", "name": "Sin clase", "name_en": "None", "rule": "Agua, tierra extranjera o sin polígono de cobertura.",
+                    "rule_en": "Water, foreign land, or no cover polygon."}] + [
+        {"id": cid, "key": key, "name": name, "name_en": COVER_EN[cid][0], "color": color, "nlcd": codes, "rule": rule, "rule_en": COVER_EN[cid][1]}
         for cid, key, name, color, codes, rule in COVER
     ]
     tables = {
@@ -552,6 +588,7 @@ def build() -> None:
         "relief": RELIEF_TABLE,
         "cover": cover_table,
         "notes": {"water": WATER_NOTE, "relief": RELIEF_NOTE, "cover": COVER_NOTE},
+        "notes_en": {"water": WATER_NOTE_EN, "relief": RELIEF_NOTE_EN, "cover": COVER_NOTE_EN},
     }
     states_out = [{"fips": s["fips"], "abbr": s["abbr"], "name": s["name"]} for s in states]
     write_web(

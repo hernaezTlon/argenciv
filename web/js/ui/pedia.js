@@ -1,15 +1,20 @@
-// The Almanac: what every number means and exactly where it comes from.
+// The Almanac: what every number means and exactly where it comes from. Pages have stable ids (about, yields, …)
+// so other modules can open one; titles and prose come from the dictionary (i18n/app.js, keys "pedia.*").
 import { resolveTables } from "../terrain.js";
-import { esc } from "../format.js";
+import { esc, usd, dollars, pct } from "../format.js";
+import { t, num, loc, region } from "../i18n.js";
 import { parseHex, luminance } from "../color.js";
 import { icon, glyph } from "./icon.js";
+import { ym } from "./infoPanel.js";
 
 const COVER_ICON = { forest_deciduous: "l-forest", forest_evergreen: "l-forest", forest_mixed: "l-forest", cropland: "l-farmland", pasture: "l-farmland", urban: "l-developed" };
 // Glyph colour that reads on a resource medallion (dark on light faces such as nuclear yellow or silver).
 const inkOn = (hex) => {
   try { return /^#[0-9a-f]{6}$/i.test(hex || "") && luminance(parseHex(hex)) > 0.4 ? "#1c1710" : "#f8f0d8"; } catch { return "#f8f0d8"; }
 };
-const CATEGORY = { energy: "Energy", mineral: "Minerals", agri: "Agriculture" };
+const PAGE_IDS = ["about", "yields", "states", "data", "terrain", "lenses", "resources", "sources"];
+// Old page names (links saved before the pages had ids) → ids.
+const ALIAS = { "About this map": "about", "Sobre este mapa": "about", Yields: "yields", States: "states", Terrain: "terrain", Lenses: "lenses", Resources: "resources", Sources: "sources" }; // i18n-ignore
 
 export function initPedia(data) {
   const modal = document.getElementById("pedia");
@@ -17,77 +22,78 @@ export function initPedia(data) {
   const nav = document.getElementById("pedia-nav");
   const body = document.getElementById("pedia-body");
   const srcName = (id) => data.sources?.find((s) => s.id === id)?.title || id || "";
+  const n = data.nation?.nation || {};
   let restoreFocus = null;
 
   const h2 = (ic, fb, text) => `<h2>${icon(ic, fb, { size: 24 })}<span>${esc(text)}</span></h2>`;
+  const P = (key, vars) => `<p>${t(key, vars)}</p>`; // dictionary prose may hold simple markup (<b>, <i>, <a>)
 
   const pages = {
-    "Sobre este mapa": () => `
-      ${h2("pedia", "📖", "Sobre este mapa")}
-      <p>Es la Argentina real, dibujada como un juego de estrategia. No hay cifras inventadas: cada baldosa, ciudad y
-      número sale de un dato público, listado en <i>Fuentes</i>.</p>
-      <h4>Cómo está armado</h4>
-      <p>El país se proyecta en Albers equivalente y se corta en ${data.world.grid.cols}×${data.world.grid.rows}
-      hexágonos de ${data.world.grid.radius * 2} km de punta a punta. Cada hexágono pertenece a la provincia y al
-      departamento de su centro. El relieve sale de muestras de elevación. El sector antártico y las islas al este de
-      51°O no entran en la grilla: achicaban al resto del país. La isla de Tierra del Fuego y las Malvinas sí están.</p>
-      <p><b>Las ciudades</b> son departamentos o partidos de 30.000 habitantes o más, más las capitales provinciales,
-      y la Ciudad Autónoma como una sola ciudad. Los números cubren todo ese departamento, no solo la localidad cabecera.</p>
-      <h4>Controles</h4>
-      <p>Arrastrar o flechas / WASD para mover · rueda, +/– o doble clic para zoom · clic en una ciudad o provincia ·
-      / o ⌘K para buscar · L para las lentes · R para los recursos · ? para los atajos · Esc para cerrar.</p>
-      <p>La barra de direcciones guarda la vista. <i>Compartir</i> copia el enlace o baja una imagen.</p>
-      <p>El código adapta <a href="https://karpathy.ai/usaciv/">usaciv</a> de Andrej Karpathy (MIT).</p>`,
-    Yields: () => `
-      ${h2("y-production", "⚙️", "Yields")}
-      <p>Civilization's yields mapped onto real measures. Job-based yields count <i>residents</i> employed in an industry
-      (where workers live, not where they work). <b>Gold is GDP</b>: output per year, counted where the work is done.</p>
-      <table>${data.nation.yields.map((y) => `<tr><td class="ic" style="color:${esc(y.color)}">${glyph(y, 26)}</td><td><b style="color:${esc(y.color)}">${esc(y.label)}${y.key === "gold" ? " (GDP)" : ""}</b><br>${esc(y.description)}</td></tr>`).join("")}</table>
-      <h4>Amenities &amp; housing</h4>
-      <p>Unemployment = unemployed ÷ civilian labour force (B23025). Rent ÷ income = median gross rent × 12 ÷ median household
-      income: a rough affordability signal, not a household-level burden rate.</p>`,
-    States: () => `
-      ${h2("terrain", "🗺️", "States")}
-      <p>Click any land hex without a city to open its state. A state's numbers are the state totals and medians from the
-      same tables as the cities (${esc(data.nation.vintage)}${data.nation.gdp_vintage ? `; GDP from ${esc(data.nation.gdp_vintage)}` : ""}),
-      not the sum of its cities, so rural areas count too.</p>
-      <p><b>Ranks</b> ("#3 of 49") compare the 48 contiguous states and the District of Columbia; 1 is the largest. Alaska,
-      Hawaii and the territories are not mapped yet, so they are not ranked.</p>
-      <p>Metro areas that cross state lines (New York–Newark, Kansas City, Philadelphia…) are listed under every state they
-      touch, with their whole-metro numbers.</p>
-      ${data.states ? "" : `<p class="muted">This data build has no states.json, so state panels show names and cities only.</p>`}`,
-    Terrain: () => {
-      const t = data.w?.tables || resolveTables(data.world.tables);
+    about: () => `
+      ${h2("pedia", "📖", t("pedia.about"))}
+      ${P("pedia.about_p1")}
+      <h4>${esc(t("pedia.about_how"))}</h4>
+      ${P("pedia.about_p2", { cols: data.world.grid.cols, rows: data.world.grid.rows, km: data.world.grid.radius * 2 })}
+      ${P("pedia.about_p3")}
+      <h4>${esc(t("pedia.about_controls"))}</h4>
+      ${P("pedia.about_p4")}
+      ${P("pedia.about_p5")}
+      ${P("pedia.about_p6")}`,
+    yields: () => `
+      ${h2("y-production", "⚙️", t("pedia.yields"))}
+      ${P("pedia.yields_p1")}
+      <table>${data.nation.yields.map((y) => `<tr><td class="ic" style="color:${esc(y.color)}">${glyph(y, 26)}</td><td><b style="color:${esc(y.color)}">${esc(y.label)}${y.key === "gold" ? ` (${esc(t("panel.gdp"))})` : ""}</b><br>${esc(y.description)}</td></tr>`).join("")}</table>
+      <h4>${esc(t("pedia.yields_work"))}</h4>
+      ${P("pedia.yields_p2")}`,
+    states: () => `
+      ${h2("terrain", "🗺️", t("pedia.states"))}
+      ${P("pedia.states_p1", { v: esc(data.nation.vintage || "") })}
+      ${P("pedia.states_p2")}
+      ${data.states ? "" : `<p class="muted">${esc(t("panel.no_states_json"))}</p>`}`,
+    data: () => {
+      const ag = (n.aglomerados || []).slice().sort((a, b) => (b.itf_median ?? -1) - (a.itf_median ?? -1));
+      const zones = n.vivienda_zones || [];
+      return `
+      ${h2("l-income", "💵", t("pedia.data"))}
+      <h4>${esc(t("pedia.data_income"))}</h4>
+      ${P("pedia.data_income_p", { p: esc(loc(n, "ipcf_period")) })}
+      <table class="res-table"><tr><th>${esc(t("adv.col.aglomerado"))}</th><th>${esc(t("adv.col.itf"))}</th><th>${esc(t("adv.col.ipcf"))}</th><th>${esc(t("adv.col.households"))}</th></tr>
+      ${ag.map((a) => `<tr><td>${esc(a.name)}</td><td class="num">${a.itf_median == null ? esc(t("ui.na")) : dollars(a.itf_median)}</td><td class="num">${a.ipcf_median == null ? esc(t("ui.na")) : dollars(a.ipcf_median)}</td><td class="num">${a.households_sample == null ? esc(t("ui.na")) : num(a.households_sample)}</td></tr>`).join("")}</table>
+      <p class="muted">${esc(t("pedia.data_regions"))}: ${Object.entries(n.eph_regions || {}).map(([k, v]) => `${esc(region(k))} ${dollars(v.household_median)}`).join(" · ")}</p>
+      <h4>${esc(t("pedia.data_poverty"))}</h4>
+      ${P("pedia.data_poverty_p", { p: esc(loc(n, "pobreza_period")) })}
+      <h4>${esc(t("pedia.data_housing"))}</h4>
+      ${P("pedia.data_housing_p")}
+      <table class="res-table"><tr><th>${esc(t("adv.col.zone"))}</th><th>${esc(t("adv.col.rent"))}</th><th>${esc(t("adv.col.month"))}</th><th>${esc(t("adv.col.ratio"))}</th></tr>
+      ${zones.map((z) => `<tr><td>${esc(z.name)}<br><span class="muted">${esc(z.unit)}</span></td><td class="num">${dollars(z.rent)}</td><td>${esc(ym(z.month))}</td><td class="num">${z.ratio == null ? esc(t("ui.na")) : pct(z.ratio, 0)}</td></tr>`).join("")}</table>
+      <p class="muted">${esc(t("pedia.data_m2_range", { lo: usd(Math.min(...(n.vivienda || []).map((d) => d.m2_usd))), hi: usd(Math.max(...(n.vivienda || []).map((d) => d.m2_usd))), k: (n.vivienda || []).length }))}</p>
+      <h4>${esc(t("pedia.data_missing"))}</h4>
+      ${P("pedia.data_missing_p")}`;
+    },
+    terrain: () => {
+      const tb = data.w?.tables || resolveTables(data.world.tables);
+      const notes = data.world.tables?.notes || {};
       const hasCover = Array.isArray(data.world.cover);
       const row = (x) => `<tr><td class="nm">${x.color ? `<span class="swatch" style="background:${esc(x.color)}"></span>` : ""}${
         COVER_ICON[x.key] ? icon(COVER_ICON[x.key], "", { size: 15 }) + " " : ""}<b>${esc(x.name)}</b></td><td>${esc(x.rule || "")}</td></tr>`;
       return `
-      ${h2("terrain", "🗺️", "Terrain")}
-      <p>Each hex averages the ETOPO1 elevation samples inside it. Relief comes from the mean elevation and roughness
-      (standard deviation) of those samples; shading comes from elevation differences with neighbouring hexes, lit from the
-      north-west.</p>
-      <h4>${icon("l-forest", "🌲", { size: 16 })} Land cover</h4>
-      ${hasCover
-        ? `<p>The base colour of each hex is its dominant land-cover group: the largest group among the land samples inside it.
-           Small symbols show the mix: trees scale with the forest share, and fields, reeds, shrubs and grass tufts mark farmland,
-           wetland, scrub and grassland.</p>
-           <table>${t.cover.filter((x) => x.id > 0).map(row).join("")}</table>`
-        : `<p class="muted">This data build has no land-cover layer yet; land is coloured by elevation.</p>`}
-      <h4>Relief</h4>
-      <table>${t.relief.map(row).join("")}</table>
-      <h4>${icon("r-hydro", "💧", { size: 16 })} Water</h4>
-      <table>${t.water.filter((x) => x.id > 0).map(row).join("")}</table>
-      <h4>Beyond the borders</h4>
-      <p class="muted">Foreign land (Canada, Mexico, and in the Caribbean Cuba and the Bahamas) is drawn under a light fog:
-      it is shown for context and not mapped in detail.</p>`;
+      ${h2("terrain", "🗺️", t("pedia.terrain"))}
+      ${P("pedia.terrain_p1")}
+      <h4>${icon("l-forest", "🌲", { size: 16 })} ${esc(t("pedia.cover"))}</h4>
+      ${hasCover ? `<p>${esc(notes.cover || "")}</p><table>${tb.cover.filter((x) => x.id > 0).map(row).join("")}</table>` : `<p class="muted">${esc(t("pedia.no_cover"))}</p>`}
+      <h4>${esc(t("pedia.relief"))}</h4>
+      ${notes.relief ? `<p>${esc(notes.relief)}</p>` : ""}
+      <table>${tb.relief.map(row).join("")}</table>
+      <h4>${icon("r-hydro", "💧", { size: 16 })} ${esc(t("pedia.water"))}</h4>
+      ${notes.water ? `<p>${esc(notes.water)}</p>` : ""}
+      <table>${tb.water.filter((x) => x.id > 0).map(row).join("")}</table>
+      <h4>${esc(t("pedia.beyond"))}</h4>
+      <p class="muted">${esc(t("pedia.beyond_p"))}</p>`;
     },
-    Lenses: () => `
-      ${h2("layers", "▤", "Lenses")}
-      <p>Lenses recolour the map by one measure, built from county data (${esc(data.lenses.vintage)}). Each hex is sampled
-      at 7 points. A county covering some of them is assumed to cover that share of the hex. Small dense counties that no
-      sample hits (Manhattan, Virginia's independent cities) are added to the hex containing their centre. Income and home
-      value are averaged over the counties in a hex, weighted by population.</p>
-      <p>The legend shows how many hexes fall at each value. Hover or drag on it to show only that range on the map.</p>
+    lenses: () => `
+      ${h2("layers", "▤", t("pedia.lenses"))}
+      ${P("pedia.lenses_p1", { v: esc(data.lenses.vintage || "") })}
+      ${P("pedia.lenses_p2")}
       ${(data.lenses.groups || [{ id: null, name: "" }]).map((g) => {
         const ls = data.lenses.lenses.filter((l) => !g.id || l.group === g.id);
         if (!ls.length) return "";
@@ -95,49 +101,49 @@ export function initPedia(data) {
           <div class="lens-entry"><div class="le-ic">${glyph(l, 26)}</div><div>
           <h4>${esc(l.name)}</h4><p>${esc(l.description)}<br>
           <i class="le-ramp" style="background:linear-gradient(90deg, ${(l.ramp || []).map(esc).join(",")})"></i>
-          <span class="muted">Scale: ${esc(l.scale)}, ${l.domain[0].toLocaleString()}–${l.domain[1].toLocaleString()} ${esc(l.unit)}${
-            l.higher_is === "good" ? " · higher is better" : l.higher_is === "bad" ? " · higher is worse" : ""}${l.source ? " · " + esc(srcName(l.source)) : ""}</span></p></div></div>`).join("")}`;
+          <span class="muted">${esc(t("pedia.scale", { s: t(`pedia.scale_${l.scale}`), a: num(l.domain[0], Math.abs(l.domain[0]) < 10 ? 2 : 0), b: num(l.domain[1], Math.abs(l.domain[1]) < 10 ? 2 : 0), u: l.unit || "" }))}${
+            l.higher_is === "good" ? ` · ${esc(t("lens.higher_good"))}` : l.higher_is === "bad" ? ` · ${esc(t("lens.higher_bad"))}` : ""}${l.source ? " · " + esc(srcName(l.source)) : ""}</span></p></div></div>`).join("")}`;
       }).join("")}`,
-    Resources: () => {
+    resources: () => {
       const r = data.resources;
-      if (!r?.types?.length) return `${h2("resources", "⛏️", "Resources")}<p class="muted">This data build has no resources layer.</p>`;
+      if (!r?.types?.length) return `${h2("resources", "⛏️", t("pedia.resources"))}<p class="muted">${esc(t("pedia.no_resources"))}</p>`;
       const count = new Map();
       for (const it of r.items || []) count.set(it.type, (count.get(it.type) || 0) + 1);
-      const cats = [...new Set(r.types.map((t) => t.category || "other"))];
+      const cats = [...new Set(r.types.map((x) => x.category || "other"))];
       return `
-      ${h2("resources", "⛏️", "Resources")}
-      <p>Resources mark the country's biggest power plants, mines and oil &amp; gas fields on the tiles where they are.
-      Only meaningful sites are shown: each type's threshold is in its description. When zoomed out, a hex shows its
-      highest-ranked resource; zoom in to see more. Press <b>R</b> to show or hide them.</p>
-      ${cats.map((c) => `<h4>${esc(CATEGORY[c] || c)}</h4><table class="res-table">
-        <tr><th></th><th>Type</th><th>What counts</th><th>Sites</th></tr>
-        ${r.types.filter((t) => (t.category || "other") === c).map((t) => `<tr>
-          <td class="ic"><span class="res-ic" style="background:${esc(t.color || "#24384f")};color:${inkOn(t.color)}">${glyph(t, 20)}</span></td>
-          <td class="nm"><b>${esc(t.name)}</b>${t.unit ? `<br><span class="muted">value in ${esc(t.unit)}</span>` : ""}</td>
-          <td>${esc(t.description || "")}<br><span class="muted">Source: ${esc(srcName(t.source))}</span></td>
-          <td class="num">${count.get(t.id) || 0}</td></tr>`).join("")}</table>`).join("")}`;
+      ${h2("resources", "⛏️", t("pedia.resources"))}
+      ${P("pedia.resources_p1")}
+      ${r.summary?.note ? `<p class="muted">${esc(r.summary.note)}</p>` : ""}
+      ${cats.map((c) => `<h4>${esc(t(`pedia.cat_${c}`))}</h4><table class="res-table">
+        <tr><th></th><th>${esc(t("pedia.type"))}</th><th>${esc(t("pedia.what_counts"))}</th><th>${esc(t("pedia.sites"))}</th></tr>
+        ${r.types.filter((x) => (x.category || "other") === c).map((x) => `<tr>
+          <td class="ic"><span class="res-ic" style="background:${esc(x.color || "#24384f")};color:${inkOn(x.color)}">${glyph(x, 20)}</span></td>
+          <td class="nm"><b>${esc(x.name)}</b></td>
+          <td>${esc(x.description || "")}<br><span class="muted">${esc(t("yr.source"))}: ${esc(srcName(x.source))}</span></td>
+          <td class="num">${num(count.get(x.id) || 0)}</td></tr>`).join("")}</table>`).join("")}`;
     },
-    Sources: () => `
-      ${h2("pedia", "📖", "Sources")}
+    sources: () => `
+      ${h2("pedia", "📖", t("pedia.sources"))}
       ${data.sources.map((s) => `
         <h4>${esc(s.title)}</h4>
         <p>${esc(s.description)}<br>
         <span class="muted">${esc(s.publisher)} · ${esc(s.license)}${s.vintage ? " · " + esc(s.vintage) : ""} ·
-        <a href="${esc(s.homepage)}" target="_blank" rel="noopener">homepage</a></span></p>
-        <table>${(s.files || []).map((f) => `<tr><td><code>${esc(f.url)}</code></td><td class="muted" style="white-space:nowrap">${esc((f.retrieved || "").slice(0, 10))}<br>${((f.bytes || 0) / 1e6).toFixed(1)} MB</td></tr>`).join("")}</table>`).join("")}`,
+        <a href="${esc(s.homepage)}" target="_blank" rel="noopener">${esc(t("pedia.homepage"))}</a></span></p>
+        ${(s.files || []).length ? `<table>${s.files.map((f) => `<tr><td><code>${esc(f.url)}</code></td><td class="muted" style="white-space:nowrap">${esc((f.retrieved || "").slice(0, 10))}<br>${num((f.bytes || 0) / 1e6, 1)} MB</td></tr>`).join("")}</table>` : ""}`).join("")}`,
   };
 
-  const show = (name) => {
-    if (!pages[name]) name = "About this map";
-    body.innerHTML = pages[name]();
+  const show = (id) => {
+    id = ALIAS[id] || id;
+    if (!pages[id]) id = "about";
+    body.innerHTML = pages[id]();
     body.scrollTop = 0;
     nav.querySelectorAll("button").forEach((b) => {
-      const on = b.dataset.page === name;
+      const on = b.dataset.page === id;
       b.classList.toggle("active", on);
       b.setAttribute("aria-current", on ? "page" : "false");
     });
   };
-  nav.innerHTML = `<div class="hd">Almanac</div>` + Object.keys(pages).map((p) => `<button data-page="${esc(p)}">${esc(p)}</button>`).join("");
+  nav.innerHTML = `<div class="hd">${esc(t("ui.almanac"))}</div>` + PAGE_IDS.map((p) => `<button data-page="${p}">${esc(t(`pedia.${p}`))}</button>`).join("");
   nav.onclick = (e) => {
     const b = e.target.closest("button[data-page]");
     if (b) show(b.dataset.page);
@@ -162,7 +168,7 @@ export function initPedia(data) {
   });
 
   return {
-    open(page = "About this map") {
+    open(page = "about") {
       if (modal.hidden) restoreFocus = document.activeElement;
       show(page);
       modal.hidden = false;

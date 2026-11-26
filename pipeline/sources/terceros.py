@@ -48,6 +48,7 @@ class Terceros(Source):
                 assert row.get("v") is None or isinstance(row["v"], (int, float)), (s["id"], code)
         return {
             "vintage": f"Recopilación propia de estimaciones de terceros, {doc['compiled']}",
+            "vintage_en": f"Hand-compiled third-party estimates, {doc['compiled']}",
             "_files": [],
             **doc,
         }

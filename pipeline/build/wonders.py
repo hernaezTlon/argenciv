@@ -94,6 +94,7 @@ def build() -> None:
     write_web("wonders.json", {
         "version": 1,
         "vintage": {"parks": "IGN / SIB, capa area_protegida; ordenados por superficie, no por visitantes"},
+        "vintage_en": {"parks": "IGN / SIB, area_protegida layer; ranked by area, not by visitors"},
         "sources": ["ign_land"],
         "rules": [
             {
@@ -101,17 +102,23 @@ def build() -> None:
                 "year": None,
                 "text": "Los 15 parques nacionales de mayor superficie en la capa de áreas protegidas del IGN (fuente SIB). "
                 "La capa no trae visitantes, así que el orden es el área del polígono.",
+                "text_en": "The 15 largest national parks in the IGN protected-areas layer (source: SIB). The layer has no visitor counts, so they are ranked by polygon area.",
             },
             {
                 "id": "park_unit", "kind": "natural", "kinds": ["natural", "recreation", "monument"],
                 "year": None,
                 "text": "Las 5 reservas nacionales o monumentos naturales de mayor superficie en la misma capa.",
+                "text_en": "The 5 largest national reserves or natural monuments in the same layer.",
             },
         ],
-        "national": {"park_visits": None, "park_visits_year": None, "r1_universities": None},
+        "national": {},
         "wonders": wonders,
     })
     print(f"    {len(wonders)} wonders")
+
+
+UNIT_EN = {"Parque Nacional": "National park", "Reserva Nacional": "National reserve", "Monumento Natural": "Natural monument",
+           "Reserva Natural": "Nature reserve", "Reserva Natural Silvestre": "Wildlife reserve", "Reserva Natural Estricta": "Strict nature reserve"}
 
 
 def wonder(p, rule, rank, kind):
@@ -123,7 +130,8 @@ def wonder(p, rule, rank, kind):
         "kind": kind,
         "rule": rule,
         "rank": rank,
-        "metrics": {"visits": None, "year": None, "area_km2": round(p["km2"], 1), "unit_type": p["gna"]},
+        "metrics": {"visits": None, "year": None, "area_km2": round(p["km2"], 1), "unit_type": p["gna"],
+                    "unit_type_en": UNIT_EN.get(p["gna"], p["gna"])},
         "x": p["x"], "y": p["y"], "cell": p["cell"], "cells": p["cells"],
         "county": p["county"], "cbsa": p["cbsa"], "state": p["state"], "curated": False,
     }

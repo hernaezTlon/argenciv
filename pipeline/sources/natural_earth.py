@@ -15,7 +15,7 @@ class NaturalEarth(Source):
         title="Natural Earth 1:50m y áreas urbanas 1:10m",
         publisher="Natural Earth",
         homepage="https://www.naturalearthdata.com/",
-        license="Public domain",
+        license="Dominio público",
         description="Países vecinos (Chile, Bolivia, Paraguay, Brasil, Uruguay), lagos, ríos y áreas urbanas. "
         f"Archivos fijados al release {TAG} de natural-earth-vector, los mismos que usa usaciv. "
         "Los límites de la Argentina en el mapa son los del IGN, no estos.",
@@ -69,6 +69,7 @@ class NaturalEarth(Source):
             urban.extend(rings)
         return {
             "vintage": f"Natural Earth {TAG}",
+            "vintage_en": f"Natural Earth {TAG}",
             "_files": [self._path(n) for n in self.FILES],
             "countries": countries,
             "lakes": lakes,

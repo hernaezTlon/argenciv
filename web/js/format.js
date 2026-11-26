@@ -1,35 +1,48 @@
+// Number formatting in the page language (see i18n.js): es-AR uses a decimal comma and "mil / M / bill.",
+// English a decimal point and K / M / B / T. Pesos read "$" in Spanish and "ARS" in English (so "$" is never
+// mistaken for US dollars); US dollars read "US$" in both.
+import { EN, num, numMax, t } from "./i18n.js";
+
+const dash = () => t("ui.na_short");
+const bad = (n) => n == null || Number.isNaN(n) || !Number.isFinite(+n);
+
+// [divisor, Spanish suffix, English suffix]
+const UNITS = [[1e12, " bill.", "T"], [1e9, " mil M", "B"], [1e6, " M", "M"], [1e3, " mil", "K"]]; // i18n-ignore
+
 export function compact(n) {
-  if (n == null || Number.isNaN(n)) return "–";
+  if (bad(n)) return dash();
   const a = Math.abs(n);
-  if (a >= 1e12) return (n / 1e12).toFixed(a >= 1e13 ? 1 : 2) + "T";
-  if (a >= 1e9) return (n / 1e9).toFixed(a >= 1e11 ? 0 : 1) + "B";
-  if (a >= 1e6) return (n / 1e6).toFixed(a >= 1e8 ? 0 : 1) + "M";
-  if (a >= 1e3) return (n / 1e3).toFixed(a >= 1e5 ? 0 : 1).replace(/\.0$/, "") + "K";
-  return String(Math.round(n));
+  for (const [d, es, en] of UNITS) {
+    if (a >= d) {
+      const v = n / d;
+      const dec = Math.abs(v) >= 100 ? 0 : 1;
+      return numMax(v, dec) + (EN ? en : es);
+    }
+  }
+  return num(Math.round(n), 0);
 }
 
-export const dollars = (n) => (n == null ? "–" : "$" + Math.round(n).toLocaleString("es-AR"));
-export const int = (n) => (n == null ? "–" : Math.round(n).toLocaleString("en-US"));
-export const pct = (x, d = 1) => (x == null ? "–" : (x * 100).toFixed(d) + "%");
+const PESO = () => (EN ? "ARS " : "$");
+export const dollars = (n) => (bad(n) ? dash() : (n < 0 ? "−" : "") + PESO() + num(Math.round(Math.abs(n)), 0));
+export const usd = (n) => (bad(n) ? dash() : (EN ? "US$" : "US$ ") + num(Math.round(n), 0));
+export const int = (n) => (bad(n) ? dash() : num(Math.round(n), 0));
+export const pct = (x, d = 1) => (bad(x) ? dash() : num(x * 100, d) + "%");
+/** A percentage given as a percent (7.5 → "7,5%"). */
+export const pct100 = (x, d = 1) => (bad(x) ? dash() : num(x, d) + "%");
+export const signed = (x, d = 1) => (bad(x) ? dash() : `${x >= 0 ? "+" : "−"}${num(Math.abs(x * 100), d)}%`);
+export const dec = (x, d = 1) => (bad(x) ? dash() : num(x, d));
 
-export const money = (n) => {
-  if (n == null) return "–";
-  const a = Math.abs(n);
-  if (a >= 1e12) {
-    const sign = n < 0 ? "−" : "";
-    return sign + "$" + (a / 1e12).toFixed(a >= 1e14 ? 0 : 1) + " bill.";
-  }
-  return "$" + compact(n);
-};
+export const money = (n) => (bad(n) ? dash() : (n < 0 ? "−" : "") + PESO() + compact(Math.abs(n)));
 
 export function yieldValue(y, v) {
   return y.unit === "usd" || y.unit === "ars" ? money(v) : compact(v);
 }
 
 export function popShort(n) {
-  if (n >= 1e7) return Math.round(n / 1e6) + "M";
-  if (n >= 1e6) return (n / 1e6).toFixed(1) + "M";
-  return Math.round(n / 1e3) + "K";
+  if (bad(n)) return dash();
+  if (n >= 1e7) return num(Math.round(n / 1e6), 0) + (EN ? "M" : " M");
+  if (n >= 1e6) return num(n / 1e6, 1) + (EN ? "M" : " M");
+  return num(Math.round(n / 1e3), 0) + (EN ? "K" : " mil");
 }
 
 export const esc = (s) =>

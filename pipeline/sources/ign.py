@@ -97,6 +97,7 @@ class IgnBoundaries(Source):
         counties.sort(key=lambda c: c["geoid"])
         return {
             "vintage": "IGN WFS ign:provincia e ign:departamento",
+            "vintage_en": "IGN WFS ign:provincia and ign:departamento",
             "_files": ["provincias.json", "departamentos.json"],
             "states": states,
             "counties": counties,
@@ -147,6 +148,7 @@ class IgnLand(Source):
             })
         return {
             "vintage": "IGN WFS: terreno_para_cultivo_EA010, vegetacion_arborea_EC015, area_protegida",
+            "vintage_en": "IGN WFS: terreno_para_cultivo_EA010, vegetacion_arborea_EC015, area_protegida",
             "_files": [f"{layer}.json" for layer in self.FILES.values()],
             "crop": rings_of("cultivo", 0.02),
             "forest": rings_of("bosque", 0.02),
@@ -214,6 +216,7 @@ class IgnInfra(Source):
 
         return {
             "vintage": "IGN WFS: energía, vialidad nacional, ferrocarril, puertos, aeropuertos, salud, extracción",
+            "vintage_en": "IGN WFS: energy, national roads, railways, ports, airports, health, mining",
             "_files": [f"{layer}.json" for layer in self.LAYERS],
             "plants": [
                 {"lon": r["lon"], "lat": r["lat"], "name": (r["props"].get("nam") or r["props"].get("fna") or "Central").replace("\n", " ").strip(),

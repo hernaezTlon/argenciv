@@ -1,4 +1,5 @@
 import { esc } from "../format.js";
+import { t, LANG, LANGS, setLang } from "../i18n.js";
 import { icon, glyph } from "./icon.js";
 import { statDefs, fmtStat } from "./yieldReport.js";
 
@@ -7,9 +8,9 @@ export function renderTopbar(nation) {
   const items = statDefs(nation).map((d) => {
     const ic = d.yield ? glyph(d.yield, 17) : icon(d.iconId, d.emoji, { size: 17 });
     const value = fmtStat(d, d.value);
-    const tip = `${d.name}: ${d.description} Click for the report.`;
+    const tip = `${d.name}: ${d.description} ${t("top.click_report")}`;
     return `<button type="button" class="yield" data-report="${esc(d.key)}" aria-expanded="false" aria-haspopup="dialog" aria-controls="yield-report"
-      title="${esc(tip)}" aria-label="${esc(d.name)}: ${esc(value)}. Open the report">
+      title="${esc(tip)}" aria-label="${esc(t("top.open_report_aria", { name: d.name, v: value }))}">
       <span class="ico" style="color:${esc(d.color)}">${ic}</span><span style="color:${esc(d.color)}">${esc(value)}</span><span class="caret" aria-hidden="true"></span></button>`;
   });
   const el = document.getElementById("yields");
@@ -20,7 +21,25 @@ export function renderTopbar(nation) {
   if (typeof ResizeObserver === "function") new ResizeObserver(check).observe(el);
   check();
   watchBarOverflow(document.getElementById("topbar"));
-  document.getElementById("turn").innerHTML = `Año <b>${esc(nation.year ?? "")}</b> · ${esc(nation.vintage || "")}`;
+  document.getElementById("turn").innerHTML = `${esc(t("ui.year"))} <b>${esc(nation.year ?? "")}</b> · ${esc(nation.vintage || "")}`;
+  renderLangToggle();
+}
+
+// ES | EN switch: one language per page; switching reloads the page in the other language (the view is kept).
+export function renderLangToggle() {
+  const host = document.querySelector("#topbar .tb-buttons");
+  if (!host || host.querySelector(".lang-toggle")) return;
+  const g = document.createElement("div");
+  g.className = "lang-toggle";
+  g.setAttribute("role", "group");
+  g.setAttribute("aria-label", t("ui.lang_label"));
+  g.innerHTML = LANGS.map((l) => `<button type="button" data-lang="${l}" lang="${l}" aria-pressed="${l === LANG}"
+    title="${esc(t(`ui.lang_${l}`))}">${l.toUpperCase()}</button>`).join("");
+  g.onclick = (e) => {
+    const b = e.target.closest("[data-lang]");
+    if (b) setLang(b.dataset.lang);
+  };
+  host.prepend(g);
 }
 
 // Phones scroll the whole bar sideways. Mark which ends have more to show (.more-l / .more-r) so CSS can fade

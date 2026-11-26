@@ -31,6 +31,24 @@ def month_label(ym: str) -> str:
     return f"{MONTH_ES[int(m) - 1]} {y}"
 
 
+MONTH_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def month_label_en(ym: str) -> str:
+    y, m = ym.split("-")
+    return f"{MONTH_EN[int(m) - 1]} {y}"
+
+
+def quarter_label_en(q: str) -> str:
+    y, n = q.split("-Q")
+    return f"Q{n} {y}"
+
+
+def ytd_label_en(emae) -> str:
+    ly, lm = map(int, emae["last"].split("-"))
+    return f"Jan–{MONTH_EN[lm - 1]} {ly}"
+
+
 def quarter_label(q: str) -> str:
     y, n = q.split("-Q")
     return f"{n}T {y}"
@@ -160,12 +178,15 @@ def state_fields(code, emae, oede, prov_wages, wage_m):
         "act_2025": act.get("2025"),
         "act_ytd": next((v for k, v in act.items() if k != "2025"), None),
         "act_ytd_label": ytd_label,
+        "act_ytd_label_en": ytd_label_en(emae),
         "priv_jobs": int(jobs) if jobs else None,
         "priv_jobs_yoy": yoy,
         "priv_jobs_period": quarter_label(oede["last_quarter"]),
+        "priv_jobs_period_en": quarter_label_en(oede["last_quarter"]),
         "wage_priv": wage,
         "wage_priv_index": round(100 * wage / nat) if wage and nat else None,
         "wage_priv_period": month_label(wage_m),
+        "wage_priv_period_en": month_label_en(wage_m),
     }
 
 
@@ -176,7 +197,8 @@ def city_fields(counties, dept_rows, dept_m):
         rows = [dept_rows.get("02000")]
     rows = [r for r in rows if r and r["wage"] and r["jobs"]]
     if not rows:
-        return {"wage_dept": None, "wage_dept_jobs": None, "wage_dept_jobs_yoy": None, "wage_dept_period": None}
+        return {"wage_dept": None, "wage_dept_jobs": None, "wage_dept_jobs_yoy": None, "wage_dept_period": None,
+                "wage_dept_period_en": None}
     jobs = sum(r["jobs"] for r in rows)
     yoys = [r for r in rows if r["jobs_yoy"] is not None]
     return {
@@ -184,13 +206,16 @@ def city_fields(counties, dept_rows, dept_m):
         "wage_dept_jobs": jobs,
         "wage_dept_jobs_yoy": round(sum(r["jobs_yoy"] * r["jobs"] for r in yoys) / sum(r["jobs"] for r in yoys), 4) if yoys else None,
         "wage_dept_period": month_label(dept_m),
+        "wage_dept_period_en": month_label_en(dept_m),
     }
 
 
 # --- third-party estimates (data/curated/estimaciones.json via the "terceros" source) ---------------------------
 
 SERIES_META = ("id", "group", "label", "short", "institution", "published", "period", "kind", "unit", "method",
-               "source_url", "source_note", "approx", "nation", "nation_src", "lens")
+               "source_url", "source_note", "approx", "nation", "nation_src", "lens",
+               "label_en", "short_en", "institution_en", "period_en", "kind_en", "unit_en", "method_en", "source_note_en",
+               "nation_src_en")
 
 
 def terceros_meta(doc):
@@ -207,6 +232,7 @@ def terceros_state(doc, code):
             "id": s["id"], "v": row.get("v"), "text": row.get("text"), "note": row.get("note"),
             "year": row.get("year"), "period": row.get("period"), "src": row.get("src"), "url": row.get("url"),
             "kind": row.get("kind"),
+            **{f"{k}_en": row.get(f"{k}_en") for k in ("text", "note", "period", "src", "kind")},
         })
     return out
 
@@ -231,9 +257,10 @@ def poverty_city(pob, aglo):
     """Poverty and indigence (share of persons) of the city's EPH aglomerado; None outside the 31 aglomerados."""
     a = pob["aglomerados"].get(aglo or "")
     if not a:
-        return {"pobreza": None, "indigencia": None, "pobreza_aglomerado": None, "pobreza_period": pob["period"]}
+        return {"pobreza": None, "indigencia": None, "pobreza_aglomerado": None, "pobreza_period": pob["period"],
+                "pobreza_period_en": pob["period_en"]}
     return {"pobreza": _pov_cell(a["pobreza"]), "indigencia": _pov_cell(a["indigencia"]),
-            "pobreza_aglomerado": a["name"], "pobreza_period": pob["period"]}
+            "pobreza_aglomerado": a["name"], "pobreza_period": pob["period"], "pobreza_period_en": pob["period_en"]}
 
 
 def poverty_state(pob, code):
@@ -248,6 +275,7 @@ def poverty_state(pob, code):
         "pobreza_region": {"name": region, "pobreza": _pov_cell(reg.get("pobreza")), "indigencia": _pov_cell(reg.get("indigencia"))}
         if region else None,
         "pobreza_period": pob["period"],
+        "pobreza_period_en": pob["period_en"],
     }
 
 
@@ -255,6 +283,7 @@ def poverty_nation(pob):
     return {
         "pobreza": _pov_cell(pob["total"]["pobreza"]), "indigencia": _pov_cell(pob["total"]["indigencia"]),
         "pobreza_period": pob["period"],
+        "pobreza_period_en": pob["period_en"],
         "pobreza_regions": {k: {"pobreza": _pov_cell(v["pobreza"]), "indigencia": _pov_cell(v["indigencia"])}
                             for k, v in pob["regions"].items()},
         "pobreza_interior": {"pobreza": _pov_cell(pob["interior"]["pobreza"]), "indigencia": _pov_cell(pob["interior"]["indigencia"])},

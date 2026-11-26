@@ -52,10 +52,12 @@ LENS_SCALES = {"log", "linear"}
 HIGHER_IS = {"good", "bad", "neutral"}
 RESOURCE_CATEGORIES = {"energy", "mineral", "agri"}
 COLOR = re.compile(r"^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?([0-9a-fA-F]{2})?$")
-ECON_NUMBERS = ["population", "employed", "median_income", "median_rent", "home_value", "unemployment", "rent_burden", "gdp"]
+ECON_NUMBERS = ["population", "employed", "unemployment", "gdp", "ipcf_median", "itf_median"]
 # The economic shape shared by a city, a state and nation.json "nation" (gdp_by_industry is optional).
-ECON_KEYS = ["population", "employed", "yields", "jobs", "median_income", "median_rent", "home_value",
-             "unemployment", "rent_burden", "gdp", "gdp_year", "growth", "growth_years"]
+# The US medians (median_income, median_rent, home_value, rent_burden) have no Argentine census source and were
+# removed; EPH income (ipcf_median, itf_median) and Zonaprop housing (m2_usd, rent_2amb, rent_ratio) replace them.
+ECON_KEYS = ["population", "employed", "yields", "jobs", "unemployment", "gdp", "gdp_year", "growth", "growth_years",
+             "ipcf_median", "itf_median"]
 # The original cap was 25% because the US map measures a four-year population
 # window. Argentina uses the 2010–2022 census interval, and Tierra del Fuego
 # and a few other provinces grew by more than that. 100% still rejects a
@@ -255,7 +257,7 @@ def _check_econ(r: Report, what: str, obj: dict, yield_keys) -> None:
         r.fail(f"{what}: yields must have exactly {list(yield_keys)} with number|null values, got {y!r}"[:240])
     if not isinstance(obj.get("jobs"), dict) or not all(v is None or is_num(v) for v in obj["jobs"].values()):
         r.fail(f"{what}: jobs must be {{industry: number|null}}")
-    for k in ("unemployment", "rent_burden"):
+    for k in ("unemployment",):
         v = obj.get(k)
         if is_num(v) and not 0 <= v <= 1:
             r.fail(f"{what}: {k}={v} is not a 0..1 fraction")
@@ -602,13 +604,15 @@ def _check_resource_summary(r: Report, summary, types: dict, items: list) -> Non
     """summary.national/states recomputed from the items: counts and value sums must match."""
     if not need_keys(r, "resources.json summary", summary, ["note", "national", "states"]):
         return
-    expect_n: dict = defaultdict(lambda: [0, 0])
-    expect_s: dict = defaultdict(lambda: defaultdict(lambda: [0, 0]))
+    expect_n: dict = defaultdict(lambda: [0, 0, 0])
+    expect_s: dict = defaultdict(lambda: defaultdict(lambda: [0, 0, 0]))
     for it in items:
-        v = it.get("value") if is_num(it.get("value")) else 0
+        has = is_num(it.get("value"))
+        v = it.get("value") if has else 0
         for row in [expect_n[it.get("type")]] + ([expect_s[it["state"]][it.get("type")]] if it.get("state") else []):
             row[0] += 1
             row[1] += v
+            row[2] += int(has)
 
     def same(what, got, want, t):
         if not (isinstance(got, dict) and {"count", "value", "unit"} <= got.keys()):
@@ -617,6 +621,8 @@ def _check_resource_summary(r: Report, summary, types: dict, items: list) -> Non
             return f"{what}: count/unit {got['count']}/{got['unit']!r} do not match the items ({want[0]})"
         if t in NOT_ADDITIVE:
             return None if got["value"] is None else f"{what}: value must be null (play areas are not additive)"
+        if got["value"] is None and want[2] == 0:
+            return None  # no item has a value (the IGN layers carry no MW or output): null, never 0
         if not is_num(got["value"]) or abs(got["value"] - want[1]) > 1:
             return f"{what}: value {got['value']!r} != sum of item values {round(want[1])}"
         return None
@@ -1020,7 +1026,42 @@ def run(web_dir: Path = WEB_DATA, interim_dir: Path = INTERIM, quiet: bool = Fal
     quality_rivers(r, ctx)
     run_builder_checks(r, web_dir, builder_checks_)
     check_stamp(r, web_dir)
+    check_english(r, web_dir)
     return r
+
+
+# Text fields a reader sees that need an English twin (<key>_en) beside them. Names (name, short, title of places) are
+# proper nouns and stay as they are.
+EN_TEXT_KEYS = {"description", "note", "text", "rule", "unit_type", "detail", "label", "vintage", "unit", "used_for", "license"}
+_WORDS = re.compile(r"[a-záéíóúñ]{3,} [a-záéíóúñ]{2,}")
+
+
+def check_english(r: Report, web_dir: Path) -> None:
+    """Every Spanish prose field in web/data has a non-empty English twin, so English pages never show Spanish."""
+    r.section("english twins")
+    missing = []
+
+    def walk(o, f, path):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k in EN_TEXT_KEYS and isinstance(v, str) and _WORDS.search(v) and not o.get(f"{k}_en"):
+                    missing.append(f"{f}{path}.{k}")
+                if not k.endswith("_en"):
+                    walk(v, f, f"{path}.{k}")
+        elif isinstance(o, list):
+            for x in o:
+                walk(x, f, f"{path}[]")
+
+    for p in sorted(web_dir.glob("*.json")):
+        try:
+            walk(json.loads(p.read_text(encoding="utf-8")), p.name, "")
+        except (OSError, ValueError):
+            continue
+    if missing:
+        uniq = sorted(set(missing))
+        r.fail(f"{len(missing)} Spanish text fields have no _en twin, e.g. {', '.join(uniq[:5])}")
+    else:
+        r.ok("every Spanish text field in web/data has an English twin")
 
 
 def check_stamp(r: Report, web_dir: Path) -> None:

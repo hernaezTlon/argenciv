@@ -9,6 +9,7 @@ Every figure on the map comes from one of these files. The code license (MIT, se
 - Tables derived from INDEC (population, growth, employment, education, national GDP, EPH income) are shared under **CC BY-SA 4.0**. Attribute the Instituto Nacional de Estadística y Censos.
 - OEDE–SIPA employment and wage tables (Secretaría de Trabajo) are published under **CC BY 4.0**, the license of argentina.gob.ar content. Attribute: Secretaría de Trabajo, OEDE, en base a SIPA. The department series is experimental and OEDE revises it with each edition.
 - Provincial VAB figures (PBG por habitante, crecimiento económico) come from CEPAL and the Ministerio de Economía. Cite: CEPAL, *Desagregación provincial del valor agregado bruto de la Argentina, base 2004*, LC/TS.2022/196, annex updated March 2026.
+- Housing prices are cited from Zonaprop's monthly *Index* reports (Navent). Only the figures are used, each with its report, month and link; no text or charts are reproduced. They are asking prices from listings, not transaction or deed prices. Zonaprop's terms of use apply to the reports themselves.
 - Geometry derived from IGN layers (province and department ownership, roads, rail, ports, airports, plants, mines, parks, crop and tree cover) is a simplified derivative of IGN public data. Attribution to the Instituto Geográfico Nacional stays in this file and in the Almanac.
 - Relief derived from ETOPO1, and lakes, rivers, neighbouring countries and urban areas derived from Natural Earth, are public domain.
 - `data/raw/` and `data/interim/` are gitignored. They are the multi-hundred-megabyte publisher files. The licenses would allow many of them to be redistributed, but they are not needed to run the site and are not in the repository.
@@ -39,6 +40,15 @@ The original US map's layers are listed at the bottom as implemented or missing.
 | PIB trimestral, millones de pesos corrientes, series `166.2_PPIB_0_0_3` | https://apis.datos.gob.ar/series/api/series/?ids=166.2_PPIB_0_0_3&format=json | CC BY-SA 4.0, INDEC, republished by the Subsecretaría de Programación Macroeconómica | National Gold: the four quarters of 2024, converted from millions of pesos to pesos |
 
 Derived tables in `web/data/` that are computed from INDEC counts are shared under CC BY-SA 4.0 as well. Attribute the Instituto Nacional de Estadística y Censos.
+
+## Housing (asking prices)
+
+| Source | URL | License | Used for |
+|---|---|---|---|
+| Zonaprop, *Index Zonaprop* monthly reports (PDF), March–October 2026: CABA, GBA Norte, GBA Sur, GBA Oeste, Rosario, Córdoba and Gran Mendoza | https://www.zonaprop.com.ar/blog/category/index-zonaprop/ (each value keeps the link of its own report, e.g. `INDEX_CABA_REPORTE_2026-10.pdf`) | Cited figures with attribution (report, month, link). Zonaprop terms of use apply; no text or charts reproduced | **US$ per m²**: average asking price of flats in US dollars per covered m², per city or partido, latest report (34 departments). **Rent**: average monthly asking rent of a 2-room flat (1 bedroom, ~50 m²) in current pesos per zone (Córdoba and Mendoza publish 1-bedroom flats). Asking prices only, not deed prices. Places the reports do not cover show "sin dato" |
+| Derived: **rent ÷ household income** | Zonaprop rent (May 2026 report) ÷ EPH household median income (2.º trimestre 2026) of the matching aglomerado: CABA → 32, GBA Norte/Sur/Oeste → 33 (Partidos del GBA), Rosario → 4 | Derived from the rows above and the EPH row | Both figures are in pesos, so there is no currency conversion. Córdoba and Mendoza have no May 2026 rent, so their ratio is "sin dato" rather than mixing months. Dollar prices per m² are never converted to pesos |
+
+The EPH row above also gives the **household median income** (`ITF`, weighted with `PONDIH`, per aglomerado and region), shown beside the per-capita income.
 
 ## Third-party estimates and projections, and provincial offices' own PBG
 

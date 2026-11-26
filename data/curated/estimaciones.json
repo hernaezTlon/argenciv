@@ -90,7 +90,15 @@
     "94": {
      "v": -9.0
     }
-   }
+   },
+   "label_en": "Activity Jan–Sep 2026 (Aranguiz)",
+   "short_en": "Provincial activity index, Jan–Sep 2026 vs. Jan–Sep 2025",
+   "institution_en": "Joaquín E. Aranguiz (economist at Fundación Libertad)",
+   "period_en": "January–September 2026 against the same period of 2025",
+   "kind_en": "estimate",
+   "unit_en": "% year on year",
+   "method_en": "Index of about 15 provincial series (non-residential electricity, supermarket sales, registered private jobs (SIPA), new and used car registrations, fuel, gas, mining, energy and farm output), from INDEC, BCRA, CAMMESA, ENARGAS, DNRPA and national secretariats. August and September are the author's projections.",
+   "source_note_en": "Figures taken from the Fénix article (November 1, 2026) that reports the study; the original report was not found online."
   },
   {
    "id": "iiep_jul26",
@@ -180,9 +188,18 @@
     },
     "06": {
      "v": null,
-     "note": "Conurbano ≈ −6,6%; resto de la provincia ≈ −3,5% (el IIEP no publica el total)"
+     "note": "Conurbano ≈ −6,6%; resto de la provincia ≈ −3,5% (el IIEP no publica el total)",
+     "note_en": "Greater Buenos Aires ≈ −6.6%; rest of the province ≈ −3.5% (the IIEP publishes no total)"
     }
-   }
+   },
+   "label_en": "Activity Jul 2026 vs. Jun 2022 (IIEP UBA–CONICET, approx.)",
+   "short_en": "Estimated change in activity, June 2022 to July 2026",
+   "institution_en": "IIEP (UBA–CONICET), Macroeconomic outlook report no. 18",
+   "period_en": "July 2026 against June 2022 (the previous EMAE peak), seasonally adjusted",
+   "kind_en": "estimate",
+   "unit_en": "% cumulative",
+   "method_en": "EMAE by industry (INDEC, seasonally adjusted by the IIEP) weighted by each province's share of registered private jobs by industry (SIPA); public administration excluded. Values are readings of Chart 3 of the report, rounded to 0.1 point: approximate, about ±0.3 pp. Buenos Aires appears in two parts (Greater Buenos Aires and the rest), without a provincial total.",
+   "source_note_en": "The IIEP publishes the chart, not the table."
   },
   {
    "id": "equilibra_2225",
@@ -272,7 +289,15 @@
     "94": {
      "v": -13.7
     }
-   }
+   },
+   "label_en": "GDP 2025 vs. 2022 (Equilibra)",
+   "short_en": "Change in provincial GDP between 2022 and 2025",
+   "institution_en": "Equilibra (consultancy led by Martín Rapetti)",
+   "period_en": "2025 against 2022, at constant prices",
+   "kind_en": "estimate",
+   "unit_en": "% cumulative",
+   "method_en": "ECLAC–MECON provincial series (52 subsectors) to 2024 and Equilibra's own estimate for 2025. Country total +0.5% (INDEC GDP).",
+   "source_note_en": "Figures from the Ámbito article (May 8, 2026); Salta (+2.9%) from La Voz del Neuquén. Chequeado (May 26, 2026) cites another version with Neuquén +36.9%, Tierra del Fuego −15.3% and Formosa −13.1%. The original report was not found online."
   },
   {
    "id": "fmya_dic23",
@@ -298,13 +323,23 @@
     },
     "78": {
      "v": null,
-     "note": "caída superior al 14% (sin valor exacto)"
+     "note": "caída superior al 14% (sin valor exacto)",
+     "note_en": "fall above 14% (no exact value)"
     },
     "54": {
      "v": null,
-     "note": "caída superior al 14% (sin valor exacto)"
+     "note": "caída superior al 14% (sin valor exacto)",
+     "note_en": "fall above 14% (no exact value)"
     }
-   }
+   },
+   "label_en": "Activity since Dec. 2023 (FMyA)",
+   "short_en": "Provincial activity indicator, December 2023 to 2026",
+   "institution_en": "FMyA (Fernando Marull)",
+   "period_en": "since December 2023",
+   "kind_en": "estimate",
+   "unit_en": "% cumulative",
+   "method_en": "Own indicator built from construction, fuel, jobs, car registrations, wages, supermarkets and tax revenue. Figures were published for two provinces only; Santa Cruz and Misiones are reported with falls «above 14%» and no exact value.",
+   "source_note_en": "Figures from the La Nación article (November 16, 2026)."
   },
   {
    "id": "local_2026",
@@ -326,23 +361,39 @@
      "period": "1.er semestre 2026",
      "src": "IDECBA (oficial), PGB trimestral",
      "kind": "oficial provincial",
-     "url": "https://www.estadisticaciudad.gob.ar/eyc/wp-content/uploads/2026/09/ir_2026_2061.pdf"
+     "url": "https://www.estadisticaciudad.gob.ar/eyc/wp-content/uploads/2026/09/ir_2026_2061.pdf",
+     "period_en": "1st half of 2026",
+     "src_en": "IDECBA (official), quarterly city GDP",
+     "kind_en": "provincial official"
     },
     "14": {
      "v": -4.3,
      "period": "3.er trimestre 2026",
      "src": "IEF, Facultad de Ciencias Económicas (UNC), Índice de Actividad Económica de Córdoba",
      "kind": "estimación universitaria",
-     "url": "https://www.puntoapunto.com.ar/cordoba-entro-en-recesion-tecnica-su-economia-cayo-19-y-17-en-dos-trimestres-consecutivos-segun-la-unc"
+     "url": "https://www.puntoapunto.com.ar/cordoba-entro-en-recesion-tecnica-su-economia-cayo-19-y-17-en-dos-trimestres-consecutivos-segun-la-unc",
+     "period_en": "Q3 2026",
+     "src_en": "IEF, School of Economics (UNC), Córdoba Economic Activity Index",
+     "kind_en": "university estimate"
     },
     "82": {
      "v": -0.8,
      "period": "agosto 2026",
      "src": "Bolsa de Comercio de Santa Fe, ICA-SFE",
      "kind": "estimación privada",
-     "url": "https://dosflorines.com.ar/la-caida-de-los-salarios-del-mercado-laboral-y-el-consumo-estancan-la-economia-de-santa-fe/"
+     "url": "https://dosflorines.com.ar/la-caida-de-los-salarios-del-mercado-laboral-y-el-consumo-estancan-la-economia-de-santa-fe/",
+     "period_en": "August 2026",
+     "src_en": "Bolsa de Comercio de Santa Fe, ICA-SFE",
+     "kind_en": "private estimate"
     }
-   }
+   },
+   "label_en": "Activity 2026, local indicator",
+   "short_en": "The province's own activity indicators",
+   "institution_en": "Several (see each province)",
+   "period_en": "latest 2026 figure",
+   "kind_en": "estimate",
+   "unit_en": "% year on year",
+   "method_en": "Each value is a different indicator, from a body or institution of the province; they are not comparable with each other."
   },
   {
    "id": "proy_2026",
@@ -366,9 +417,21 @@
      "period": "2026",
      "src": "Ministerio de Economía, Finanzas y Hacienda de San Juan, Presupuesto 2026 (presentado el 15 de diciembre de 2025); estimación para 2025: +4% a +4,5% según el EMAE San Juan",
      "kind": "proyección oficial provincial",
-     "url": "https://diputadossanjuan.gob.ar/cuerpo-legislativo/sesiones/756-sesiones-periodo-2025/12239-el-ministro-de-economia-finanzas-y-hacienda-presento-el-presupuesto-provincial-2026"
+     "url": "https://diputadossanjuan.gob.ar/cuerpo-legislativo/sesiones/756-sesiones-periodo-2025/12239-el-ministro-de-economia-finanzas-y-hacienda-presento-el-presupuesto-provincial-2026",
+     "text_en": "+5% to +5.5%",
+     "period_en": "2026",
+     "src_en": "San Juan Ministry of Economy, Finance and Treasury, 2026 Budget (presented December 15, 2025); 2025 estimate: +4% to +4.5% from the San Juan EMAE",
+     "kind_en": "provincial official projection"
     }
-   }
+   },
+   "label_en": "2026 growth projection",
+   "short_en": "Published projections of 2026 provincial GDP",
+   "institution_en": "Several (see each province)",
+   "period_en": "2026",
+   "kind_en": "projection",
+   "unit_en": "% per year",
+   "method_en": "Projections published before or during 2026. The country value is the mean of the BCRA Market Expectations Survey of October 2026 (GDP 2026 vs. 2025).",
+   "nation_src_en": "BCRA, REM October 2026 (published November 5, 2026)"
   },
   {
    "id": "pbg_oficial",
@@ -391,57 +454,76 @@
      "year": 2025,
      "src": "Dirección Provincial de Estadística (PBA), PBG a precios de 2004, 2004–2025 (CC BY 4.0)",
      "url": "https://datos.estadistica.ec.gba.gov.ar/dataset/producto-bruto-geografico",
-     "note": "PBG a precios de mercado: 263.668 vs. 253.088 millones de pesos de 2004; 2025 preliminar"
+     "note": "PBG a precios de mercado: 263.668 vs. 253.088 millones de pesos de 2004; 2025 preliminar",
+     "src_en": "Provincial Statistics Office (Buenos Aires Province), GDP at 2004 prices, 2004–2025 (CC BY 4.0)",
+     "note_en": "GDP at market prices: 263,668 vs. 253,088 million 2004 pesos; 2025 preliminary"
     },
     "02": {
      "v": 4.4,
      "year": 2025,
      "src": "IDECBA, PGB trimestral (acumulado 2025, preliminar)",
-     "url": "https://www.estadisticaciudad.gob.ar/eyc/wp-content/uploads/2026/09/ir_2026_2061.pdf"
+     "url": "https://www.estadisticaciudad.gob.ar/eyc/wp-content/uploads/2026/09/ir_2026_2061.pdf",
+     "src_en": "IDECBA, quarterly city GDP (2025 cumulative, preliminary)"
     },
     "50": {
      "v": 3.8,
      "year": 2025,
      "src": "DEIE Mendoza, PBG 2025 (informe de septiembre de 2026)",
-     "url": "https://prensa.mendoza.gob.ar/pbg-la-economia-de-mendoza-crecio-38-en-2025-impulsada-por-la-industria-el-comercio-y-los-creditos/"
+     "url": "https://prensa.mendoza.gob.ar/pbg-la-economia-de-mendoza-crecio-38-en-2025-impulsada-por-la-industria-el-comercio-y-los-creditos/",
+     "src_en": "DEIE Mendoza, GDP 2025 (September 2026 report)"
     },
     "82": {
      "v": 5.5,
      "year": 2025,
      "src": "IPEC Santa Fe, estimaciones provisorias del PBG 2025 (noviembre de 2026)",
-     "url": "https://www.santafe.gob.ar/ms/wp-content/uploads/sites/24/2026/11/PBGSF-2025-Est.-Prov.pdf"
+     "url": "https://www.santafe.gob.ar/ms/wp-content/uploads/sites/24/2026/11/PBGSF-2025-Est.-Prov.pdf",
+     "src_en": "IPEC Santa Fe, provisional 2025 GDP estimates (November 2026)"
     },
     "90": {
      "v": 4.8,
      "year": 2025,
      "src": "Dirección de Estadística de Tucumán, PGBT 2025 (preliminar)",
-     "url": "https://estadistica.tucuman.gov.ar/archivos/6PBP/3INFORME/Informe_PGBT_2025.pdf"
+     "url": "https://estadistica.tucuman.gov.ar/archivos/6PBP/3INFORME/Informe_PGBT_2025.pdf",
+     "src_en": "Tucumán Statistics Office, PGBT 2025 (preliminary)"
     },
     "18": {
      "v": -2.7,
      "year": 2024,
      "src": "IPECD Corrientes, PBG resumen anual 2024",
-     "url": "https://estadistica.corrientes.gob.ar/publicacion/producto-bruto-geografico-pbg-provincia-de-corrientes-resumen-anual-2024"
+     "url": "https://estadistica.corrientes.gob.ar/publicacion/producto-bruto-geografico-pbg-provincia-de-corrientes-resumen-anual-2024",
+     "src_en": "IPECD Corrientes, annual GDP summary 2024"
     },
     "38": {
      "v": -5.7,
      "year": 2024,
      "src": "DiPEC Jujuy, PBG 2004–2024 a precios constantes (actualización de agosto de 2025)",
-     "url": "https://dipec.jujuy.gob.ar/indicadores-economicos/producto-bruto-geografico/"
+     "url": "https://dipec.jujuy.gob.ar/indicadores-economicos/producto-bruto-geografico/",
+     "src_en": "DiPEC Jujuy, GDP 2004–2024 at constant prices (August 2025 update)"
     },
     "30": {
      "v": 1.3,
      "year": 2024,
      "src": "DGEC Entre Ríos, PBG a precios constantes 2004–2024 (suma de bienes y servicios)",
-     "url": "https://www.entrerios.gov.ar/dgec/pbg/"
+     "url": "https://www.entrerios.gov.ar/dgec/pbg/",
+     "src_en": "DGEC Entre Ríos, GDP at constant prices 2004–2024 (goods plus services)"
     },
     "94": {
      "v": -11.3,
      "year": 2024,
      "src": "IPIEC Tierra del Fuego, PBG-TDF 2024 (VAB a precios de 2004, preliminar)",
-     "url": "https://ipiec.tierradelfuego.gob.ar/producto-bruto-geografico-provincia-de-tierra-del-fuego-aeias-pbg-tdf-ano-2024/"
+     "url": "https://ipiec.tierradelfuego.gob.ar/producto-bruto-geografico-provincia-de-tierra-del-fuego-aeias-pbg-tdf-ano-2024/",
+     "src_en": "IPIEC Tierra del Fuego, PBG-TDF 2024 (GVA at 2004 prices, preliminary)"
     }
-   }
+   },
+   "label_en": "Province's official GDP, latest year (not comparable)",
+   "short_en": "GDP published by each province's statistics office",
+   "institution_en": "Provincial statistics offices",
+   "period_en": "latest year published (2024 or 2025)",
+   "kind_en": "provincial official",
+   "unit_en": "% vs. previous year",
+   "method_en": "Real change in the latest year each provincial office published. Each province uses its own method, base year and valuation, so they are not comparable with each other or with the ECLAC series. Córdoba (2025), Chaco, Salta (2023) and others publish GDP, but the value could not be read from the original source; Neuquén and Río Negro reach 2021–2022 and San Juan 2018.",
+   "nation_src_en": "INDEC, GDP 2025"
   }
- ]
+ ],
+ "notice_en": "Third-party estimates and projections, and GDP from provincial statistics offices, cited with attribution. They are not official national series and are not mixed with them."
 }

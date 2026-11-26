@@ -1,10 +1,17 @@
 import { css } from "../color.js";
 import { esc } from "../format.js";
+import { t, loc } from "../i18n.js";
 import { isCapital } from "../world.js";
-import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel, hidePanel, economy, recent, poverty } from "./infoPanel.js";
+import { yieldGrid, work, housing, industries, gdpRow, popLine, growthSpan, showPanel, hidePanel, economy, recent, poverty } from "./infoPanel.js";
+
+/** The sources line shared by the city and province panels. */
+export function sourcesFoot(nation, keys) {
+  const parts = keys.map(([k, field]) => (nation[field] ? `${t(k)}: ${loc(nation, field)}` : "")).filter(Boolean);
+  return `${esc(t("panel.sources"))}: ${esc(parts.join("; "))}.`;
+}
 
 /**
- * ctx: {w, nation, onClose, onPedia, onState(stateIndex)}
+ * ctx: {w, nation, onClose, onPedia, onState(stateIndex), onCity(city)}
  */
 export function openCityPanel(city, ctx) {
   const { w, nation } = ctx;
@@ -12,11 +19,11 @@ export function openCityPanel(city, ctx) {
   const owner = city.cell != null ? w.raw.owner[city.cell] : -1;
   const col = css(w.stateColor[owner] || [190, 190, 190]);
 
-  // The city's states as links to their state panels.
+  // The city's provinces as links to their panels.
   const states = (city.states || [])
     .map((abbr) => ({ abbr, i: w.raw.states.findIndex((s) => s.abbr === abbr) }))
     .map(({ abbr, i }) => (i >= 0 && ctx.onState
-      ? `<button class="chip" data-state="${i}" title="Abrir ${esc(w.raw.states[i].name)}">${esc(abbr)}</button>`
+      ? `<button class="chip" data-state="${i}" title="${esc(t("panel.open", { name: w.raw.states[i].name }))}">${esc(abbr)}</button>`
       : `<span class="chip">${esc(abbr)}</span>`))
     .join("");
 
@@ -26,21 +33,18 @@ export function openCityPanel(city, ctx) {
     kind: "city",
     stripe: col,
     title: city.name,
-    titleHtml: `${isCapital(city) ? `<span class="cap" title="Capital del país">★</span> ` : ""}${esc(city.name)}`,
+    titleHtml: `${isCapital(city) ? `<span class="cap" title="${esc(t("panel.capital"))}">★</span> ` : ""}${esc(city.name)}`,
     sub: `${esc(city.full || "")}${states ? `<div class="chips">${states}</div>` : ""}`,
     headExtra: popLine(city, growth),
     sections: [
-      { title: "Rendimientos", html: `<div class="yield-grid">${yieldGrid(nation, city.yields)}</div>` },
-      { title: "Ingreso", html: economy(city, n, null, 0, { pbg: false }) + recent(city, n) },
-      "pobreza" in city && { title: "Pobreza e indigencia (INDEC)", html: poverty(city, n) },
-      { title: "Trabajo y vivienda", html: amenities(city, n) + gdpRow(city) },
-      { title: "Dónde trabaja la gente", html: industries(city, nation) },
+      { title: t("panel.s_yields"), html: `<div class="yield-grid">${yieldGrid(nation, city.yields)}</div>` },
+      { title: t("panel.s_income"), html: economy(city, n, null, 0, { pbg: false }) + recent(city, n) },
+      "pobreza" in city && { title: t("panel.s_poverty"), html: poverty(city, n) },
+      { title: t("panel.s_housing"), html: work(city, n) + housing(city, nation) + gdpRow(city) },
+      { title: t("panel.s_industries"), html: industries(city, nation) },
     ],
-    foot: `Fuente: ${esc(nation.vintage)}${nation.gdp_vintage ? `. PBI: ${esc(nation.gdp_vintage)}` : ""}${
-      nation.ipcf_vintage ? `. Ingreso: ${esc(nation.ipcf_vintage)}, aglomerado urbano` : ""}${
-      nation.oede_vintage ? `. Salarios y empleo: ${esc(nation.oede_vintage)}` : ""}${
-      nation.pobreza_vintage ? `. Pobreza: ${esc(nation.pobreza_vintage)}` : ""}.
-      El ×N verde es la proporción de esa rama respecto del país.`,
+    foot: `${sourcesFoot(nation, [["panel.src_census", "vintage"], ["panel.src_income", "ipcf_vintage"], ["panel.src_wages", "oede_vintage"],
+      ["panel.src_poverty", "pobreza_vintage"], ["panel.src_housing", "vivienda_vintage"]])} ${esc(t("panel.lq_foot"))}`,
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
     wire(panel) {

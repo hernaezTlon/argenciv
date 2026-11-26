@@ -16,7 +16,7 @@ from ..core.hexgrid import HexGrid
 from ..core.store import load_interim, load_interim_payload, write_web
 from . import coyuntura as coy
 
-REQUIRES = ["_world", "ign_boundaries", "indec_census", "ign_infra", "indec_pbi", "cepal_vab", "indec_eph", "indec_emae", "oede_sipa", "terceros", "indec_pobreza"]
+REQUIRES = ["_world", "ign_boundaries", "indec_census", "ign_infra", "indec_pbi", "cepal_vab", "indec_eph", "indec_emae", "oede_sipa", "terceros", "indec_pobreza", "zonaprop"]
 PRODUCES = ["cities.json", "states.json", "nation.json", "counties.json", "lenses.json"]
 
 HEX_AREA = 1.5 * math.sqrt(3) * 25.0 ** 2
@@ -40,6 +40,20 @@ P33 = {
     "5": "agriculture", "4": "manufacturing", "6": "construction", "3": "commerce",
     "7": "transport", "8": "hospitality", "9": "finance", "10": "utilities",
     "2": "public_admin", "12": "edu_salud", "1": "edu_salud_priv", "11": "other_services",
+}
+INDUSTRY_LABELS_EN = {
+    "agriculture": "Agriculture, livestock, hunting, forestry and fishing",
+    "manufacturing": "Manufacturing",
+    "construction": "Construction",
+    "commerce": "Retail and wholesale",
+    "transport": "Transport and storage",
+    "hospitality": "Hotels and restaurants",
+    "finance": "Banking, insurance and real estate",
+    "utilities": "Electricity, gas and water",
+    "public_admin": "Public administration",
+    "edu_salud": "Education or health (public or private not stated)",
+    "edu_salud_priv": "Private education or health",
+    "other_services": "Other services",
 }
 INDUSTRY_LABELS = {
     "agriculture": "Agropecuaria, ganadería, caza, silvicultura y pesca",
@@ -70,6 +84,17 @@ YIELD_SPEC = [
      "Personas ocupadas en hoteles y restaurantes (Censo 2022, P33). No es el sector cultural puro: "
      "el cuestionario no trae artes por separado."),
 ]
+
+YIELD_EN = {
+    "food": ("Food", "People employed in agriculture (2022 Census, question P33), counted where they live."),
+    "production": ("Production", "People employed in manufacturing and construction (2022 Census, P33), counted where they live."),
+    "gold": ("Gold", "Gross domestic product of 2024 in current pesos (INDEC, sum of the four quarters). National total only: the series "
+             "used has no provincial gross geographic product."),
+    "science": ("Science", "People employed in education or health (2022 Census, P33). The public census does not separate science and "
+                "technology; this is the closest equivalent and overcounts compared with a campus."),
+    "culture": ("Culture", "People employed in hotels and restaurants (2022 Census, P33). It is not the cultural sector proper: the "
+                "questionnaire has no separate arts category."),
+}
 
 RAMP = ["#f7f4e8", "#e4d39a", "#d39a55", "#b85a3d", "#7a2430", "#3b1020"]
 RAMP_GOOD = ["#f4f7ef", "#d5e6b8", "#8fbf6a", "#3e8c4a", "#1c5c38", "#0c3320"]
@@ -172,11 +197,7 @@ def econ(pop, employed, unemp, jobs, gold=None, growth_v=None, years=None):
         "employed": employed,
         "yields": yields_of(jobs, gold),
         "jobs": jobs,
-        "median_income": None,
-        "median_rent": None,
-        "home_value": None,
         "unemployment": unemp,
-        "rent_burden": None,
         "gdp": gold,
         "gdp_year": 2024 if gold is not None else None,
         "growth": growth_v,
@@ -254,11 +275,42 @@ def vab_econ(vab, code, pop):
     return out
 
 
-def eph_econ(row, period):
+def eph_econ(row, period, period_en=None):
+    """EPH income of an aglomerado, a province (pooled aglomerados) or the nation: per-capita family income (IPCF,
+    per person) and total family income (ITF, per household), weighted medians."""
     if not row:
-        return {"ipcf_median": None, "ipcf_mean": None, "ipcf_period": None, "ipcf_sample": None, "ipcf_aglomerados": None}
-    return {"ipcf_median": row["median"], "ipcf_mean": row["mean"], "ipcf_period": period, "ipcf_sample": row["sample"],
-            "ipcf_aglomerados": row.get("aglomerados") or ([row["name"]] if row.get("name") else None)}
+        return {"ipcf_median": None, "ipcf_mean": None, "ipcf_period": None, "ipcf_period_en": None, "ipcf_sample": None,
+                "ipcf_aglomerados": None, "itf_median": None, "itf_sample": None}
+    return {"ipcf_median": row["median"], "ipcf_mean": row["mean"], "ipcf_period": period, "ipcf_period_en": period_en,
+            "ipcf_sample": row["sample"],
+            "ipcf_aglomerados": row.get("aglomerados") or ([row["name"]] if row.get("name") else None),
+            "itf_median": row.get("household_median"), "itf_sample": row.get("households_sample")}
+
+
+ZONE_EN = {"mza": "Mendoza (Greater Mendoza)", "cba": "Córdoba (city)"}
+UNIT_EN = {"2 ambientes": "2-room flat (1 bedroom)", "1 dormitorio": "1-bedroom flat"}
+
+
+def housing_fields(viv, geoid, itf):
+    """Zonaprop asking prices for a department (CABA: 02000): price per m² (US$) and the zone's 2-room rent, plus
+    rent ÷ household income when the zone has a rent for the EPH quarter (2Q 2026, May report) and the city an
+    EPH household income. None where Zonaprop does not report."""
+    d = viv["departments"].get(geoid)
+    if not d:
+        return {"m2_usd": None, "rent_2amb": None, "rent_ratio": None}
+    reps = viv["reports"]
+    z = viv["zones"][d["zone"]]
+    r = z["rent"]
+    q2 = z.get("rent_q2_2026")
+    ratio = round(q2["v"] / itf, 4) if q2 and itf else None
+    return {
+        "m2_usd": {"v": d["m2_usd"], "month": reps[d["report"]]["month"], "url": reps[d["report"]]["url"],
+                   "market": reps[d["report"]]["market"]},
+        "rent_2amb": {"v": r["v"], "month": reps[r["report"]]["month"], "url": reps[r["report"]]["url"], "zone": z["name"],
+                      "zone_en": ZONE_EN.get(d["zone"], z["name"]), "unit": r["unit"], "unit_en": UNIT_EN.get(r["unit"], r["unit"])},
+        "rent_ratio": {"v": ratio, "rent": q2["v"], "month": reps[q2["report"]]["month"], "url": reps[q2["report"]]["url"]}
+        if ratio is not None else None,
+    }
 
 
 def add(a, b):
@@ -312,6 +364,7 @@ def build() -> None:
     oede = load_interim("oede_sipa")
     terceros = load_interim("terceros")
     pob = load_interim("indec_pobreza")
+    viv = load_interim("zonaprop")
     prov_wages, wage_m = coy.province_wages(oede)
     dept_rows, dept_m = coy.department_rows(oede)
     # Department geoid → EPH aglomerado code (via the folded department name).
@@ -455,7 +508,8 @@ def build() -> None:
             **econ(prov["pop_2022"], emp or None, rate(un_n, emp + un_n) if emp + un_n else None,
                    jobs if have_jobs else {k: None for k in JOB_KEYS}, None, None, None),
         }
-        city.update(eph_econ(eph["aglomerados"].get("32"), eph["period"]))
+        city.update(eph_econ(eph["aglomerados"].get("32"), eph["period"], eph["period_en"]))
+        city.update(housing_fields(viv, "02000", city.get("itf_median")))
         city.update(coy.city_fields(city["counties"], dept_rows, dept_m))
         city.update(coy.poverty_city(pob, "32"))
         if cell not in city["footprint"]:
@@ -500,7 +554,8 @@ def build() -> None:
             "cell": cell, "counties": [raw["geoid"]],
             "footprint": sorted(set(cells) | {cell}),
             **econ(pop, raw["employed"], raw["unemployment"], raw["jobs"], None, None, None),
-            **eph_econ(eph["aglomerados"].get(aglo_of_dept.get(raw["geoid"], "")), eph["period"]),
+            **eph_econ(eph["aglomerados"].get(aglo_of_dept.get(raw["geoid"], "")), eph["period"], eph["period_en"]),
+            **housing_fields(viv, raw["geoid"], (eph["aglomerados"].get(aglo_of_dept.get(raw["geoid"], "")) or {}).get("household_median")),
             **coy.city_fields([raw["geoid"]], dept_rows, dept_m),
             **coy.poverty_city(pob, aglo_of_dept.get(raw["geoid"])),
         })
@@ -555,7 +610,7 @@ def build() -> None:
                    jobs if any_row else {k: None for k in JOB_KEYS}, None, gth, [2010, 2022] if gth is not None else None),
             "label": label, "land": land, "energy": None,
             **vab_econ(vab, code, pop),
-            **eph_econ(eph["provinces"].get(code), eph["period"]),
+            **eph_econ(eph["provinces"].get(code), eph["period"], eph["period_en"]),
             **coy.state_fields(code, emae, oede, prov_wages, wage_m),
             "terceros": coy.terceros_state(terceros, code),
             **coy.poverty_state(pob, code),
@@ -592,9 +647,62 @@ def build() -> None:
     nation_econ.update(coy.poverty_nation(pob))
     # National average wage in the department file's month, so city panels compare like with like (pesos of the same month).
     nation_econ["wage_priv_dept_month"] = round(oede["wages"]["AR"][dept_m]) if oede["wages"].get("AR", {}).get(dept_m) else None
-    nation_econ.update(eph_econ({**eph["nation"], "aglomerados": ["31 aglomerados urbanos"]}, eph["period"]))
+    nation_econ.update(eph_econ({**eph["nation"], "aglomerados": ["31 aglomerados urbanos"]}, eph["period"], eph["period_en"]))
+    nation_econ["eph_regions"] = eph["regions"]
+    nation_econ["eph_aglomerados"] = {c: {"name": a["name"], "province": a["province"], "ipcf_median": a["median"],
+                                          "itf_median": a["household_median"], "sample": a["sample"],
+                                          "households_sample": a["households_sample"]} for c, a in eph["aglomerados"].items()}
+    # The 31 EPH aglomerados in one list: poverty (INDEC, semester), EPH income (quarter) and the biggest map city
+    # inside each, so the advisors can rank and link them. Region: GBA for CABA and the Partidos del GBA.
+    city_of_aglo = {}
+    for c in sorted(cities, key=lambda c: -(c.get("population") or 0)):
+        a = c.get("pobreza_aglomerado")
+        if a and a not in city_of_aglo:
+            city_of_aglo[a] = c["id"]
+    aglos = []
+    for code, a in sorted(pob["aglomerados"].items(), key=lambda kv: int(kv[0])):
+        e = eph["aglomerados"].get(code) or {}
+        pv, iv = a.get("pobreza") or {}, a.get("indigencia") or {}
+        gba = code in ("32", "33")
+        aglos.append({
+            "code": code, "name": a["name"], "province": a["province"],
+            "region": "Gran Buenos Aires" if gba else pob["region_of_province"].get(a["province"]),
+            "pobreza": {"v": round(pv["persons"] / 100, 4), "cv": pv.get("persons_cv"), "flag": pv.get("persons_flag")} if pv.get("persons") is not None else None,
+            "indigencia": {"v": round(iv["persons"] / 100, 4), "cv": iv.get("persons_cv"), "flag": iv.get("persons_flag")} if iv.get("persons") is not None else None,
+            "poor_thousands": pv.get("persons_thousands"),
+            "ipcf_median": e.get("median"), "itf_median": e.get("household_median"),
+            "sample": e.get("sample"), "households_sample": e.get("households_sample"),
+            "city": city_of_aglo.get(a["name"]),
+        })
+    nation_econ["aglomerados"] = aglos
+    # Zonaprop housing in one place for the advisors and the province panels: the departments with an asking
+    # price per m² (US$) and the zones with a rent; rent ÷ income only where the zone has a May 2026 rent (the
+    # EPH quarter) and an EPH aglomerado covers it (CABA → CABA; GBA zones → Partidos del GBA; Rosario → Gran Rosario).
+    reps = viv["reports"]
+    city_ids = {c["id"] for c in cities}
+    nation_econ["vivienda"] = [
+        {"geoid": g, "name": d["name"], "province": g[:2], "zone": d["zone"], "m2_usd": d["m2_usd"],
+         "month": reps[d["report"]]["month"], "url": reps[d["report"]]["url"], "city": g if g in city_ids else None}
+        for g, d in sorted(viv["departments"].items(), key=lambda kv: -kv[1]["m2_usd"])
+    ]
+    zone_aglo = {"caba": "32", "norte": "33", "sur": "33", "oeste": "33", "rsa": "4", "mza": "10", "cba": "13"}
+    zones_out = []
+    for k, z in viv["zones"].items():
+        a = eph["aglomerados"].get(zone_aglo.get(k, ""), {})
+        q2 = z.get("rent_q2_2026")
+        itf = a.get("household_median")
+        zones_out.append({
+            "key": k, "name": z["name"], "name_en": ZONE_EN.get(k, z["name"]),
+            "rent": z["rent"]["v"], "unit": z["rent"]["unit"], "unit_en": UNIT_EN.get(z["rent"]["unit"], z["rent"]["unit"]),
+            "month": reps[z["rent"]["report"]]["month"], "url": reps[z["rent"]["report"]]["url"],
+            "rent_q2": q2["v"] if q2 else None, "rent_q2_url": reps[q2["report"]]["url"] if q2 else None,
+            "aglomerado": a.get("name"), "itf_median": itf,
+            "ratio": round(q2["v"] / itf, 4) if q2 and itf else None,
+        })
+    nation_econ["vivienda_zones"] = zones_out
     yields_meta = [
-        {"key": k, "icon": icon, "emoji": em, "label": lab, "color": col, "unit": unit, "industries": inds, "description": desc}
+        {"key": k, "icon": icon, "emoji": em, "label": lab, "color": col, "unit": unit, "industries": inds, "description": desc,
+         "label_en": YIELD_EN[k][0], "description_en": YIELD_EN[k][1]}
         for k, icon, em, lab, col, unit, inds, desc in YIELD_SPEC
     ]
     write_web("nation.json", {
@@ -604,6 +712,21 @@ def build() -> None:
         "pbg_vintage": f"CEPAL–MECON, VAB provincial a precios de 2004 ({vab['years'][0]}–{vab['years'][-1]}; "
                        f"{', '.join(y for y, st in vab['status'].items() if st != 'definitivo')} preliminares)",
         "ipcf_vintage": load_interim_payload("indec_eph").get("vintage"),
+        "ipcf_vintage_en": load_interim("indec_eph").get("vintage_en"),
+        "vintage_en": "2022 National Census",
+        "gdp_vintage_en": f"INDEC, GDP {pbi['year']} in current pesos (series 166.2)",
+        "pbg_vintage_en": f"ECLAC–MECON, provincial GVA at 2004 prices ({vab['years'][0]}–{vab['years'][-1]}; "
+                          f"{', '.join(y for y, st in vab['status'].items() if st != 'definitivo')} preliminary)",
+        "act_vintage_en": load_interim("indec_emae").get("vintage_en") + "; industry weights: OEDE–SIPA",
+        "oede_vintage_en": load_interim("oede_sipa").get("vintage_en"),
+        "pobreza_vintage_en": load_interim("indec_pobreza").get("vintage_en"),
+        "vivienda_vintage": load_interim_payload("zonaprop").get("vintage"),
+        "vivienda_vintage_en": load_interim("zonaprop").get("vintage_en"),
+        "vivienda_method": viv["method"],
+        "vivienda_method_en": viv["method_en"],
+        "wage_dept_period_en": coy.month_label_en(dept_m),
+        "terceros_notice_en": terceros.get("notice_en"),
+        "industries_en": INDUSTRY_LABELS_EN,
         "act_vintage": load_interim_payload("indec_emae").get("vintage") + "; pesos por rama: OEDE–SIPA",
         "oede_vintage": load_interim_payload("oede_sipa").get("vintage"),
         "pobreza_vintage": load_interim_payload("indec_pobreza").get("vintage"),
@@ -647,6 +770,26 @@ def build() -> None:
         ("cbsa", "Ciudad", "text", "", "neutral", "indec_census", "Id de la ciudad del mapa a la que pertenece el departamento, o vacío."),
         ("cell", "Hexágono", "int", "", "neutral", "ign_boundaries", "Hexágono representativo, para centrar el mapa."),
     ]
+    # English twins of each field's label, unit and description (the front end swaps them in on English pages).
+    FIELDS_EN = {
+        "geoid": ("Code", "", "INDEC code of the department, partido or comuna, the same one IGN uses."),
+        "name": ("Department", "", "Official name in the IGN department layer."),
+        "state": ("Province", "", "Province code."),
+        "population": ("Population", "people", "2022 Census. Census radios are scaled so the province matches the definitive total."),
+        "land_km2": ("Area on the map", "km²", "The department's 25 km hexes × their area. Not the land registry."),
+        "density": ("Density", "people / km²", "Population ÷ area on the map."),
+        "unemployment": ("Unemployment", "", "Unemployed ÷ (employed + unemployed), 2022 Census, activity status."),
+        "bachelors": ("Completed university", "", "Completed university or postgraduate ÷ people with a known education level (NIV_ASI). Not limited to ages 25 and over."),
+        "elders": ("Aged 65 and over", "", "Age group 3 of the 2022 Census."),
+        "agriculture": ("Farm share of jobs", "", "Workers in farming ÷ all workers (P33)."),
+        "health_per_10k": ("Health facilities", "per 10,000 people", "Points of the IGN health layer in the department's hexes, per 10,000 people. Not the number of beds."),
+        "forest": ("Forest", "", "Share of the hex's samples on IGN tree cover."),
+        "crop": ("Cropland", "", "Share of the hex's samples on IGN cropland."),
+        "pasture": ("Pasture", "", "No pasture layer in this version: left empty or zero."),
+        "developed": ("Urban", "", "Share of the hex's samples on Natural Earth urban areas."),
+        "cbsa": ("City", "", "Id of the map city the department belongs to, or empty."),
+        "cell": ("Hex", "", "Representative hex, to centre the map."),
+    }
     columns = [f[0] for f in fields]
     rows = []
     for raw in county_rows_raw:
@@ -666,7 +809,9 @@ def build() -> None:
         rows.append([rec[k] for k in columns])
     write_web("counties.json", {
         "vintage": "Censo 2022 y capas IGN",
-        "fields": [{"key": k, "label": lab, "format": fmt, "unit": unit, "higher_is": hi, "source": src, "description": desc}
+        "vintage_en": "2022 Census and IGN layers",
+        "fields": [{"key": k, "label": lab, "format": fmt, "unit": unit, "higher_is": hi, "source": src, "description": desc,
+                    "label_en": FIELDS_EN[k][0], "unit_en": FIELDS_EN[k][1], "description_en": FIELDS_EN[k][2]}
                    for k, lab, fmt, unit, hi, src, desc in fields],
         "columns": columns,
         "rows": rows,
@@ -690,6 +835,8 @@ def build() -> None:
     wdept_l = [None] * n
     jdept_l = [None] * n
     pob_l = [None] * n
+    itf_l = [None] * n
+    m2_l = [None] * n
     ind_l = [None] * n
     pct = lambda v: round(v * 100, 2) if v is not None else None  # noqa: E731  percent: can be negative
     st_by_fips = {s["fips"]: s for s in states_out}
@@ -717,6 +864,11 @@ def build() -> None:
         pa = pob["aglomerados"].get(ag or "")
         if pa:
             pob_l[i] = round(pa["pobreza"]["persons"] / 100, 4)
+        ea = eph["aglomerados"].get(ag or "")
+        itf_l[i] = ea["household_median"] if ea else None
+        vd = viv["departments"].get("02000" if fips[o] == "02" else (geoids[county[i]] if county[i] >= 0 else ""))
+        m2_l[i] = vd["m2_usd"] if vd else None
+        if pa:
             ind_l[i] = round(pa["indigencia"]["persons"] / 100, 4) if pa.get("indigencia") else None
         if county[i] < 0:
             continue
@@ -766,6 +918,13 @@ def build() -> None:
     ytd_label = nation_econ["act_ytd_label"]
     pp = pob["period"]
     lenses += [
+        lens("itf", "economy", "Ingreso mediano por hogar", "l-income", "🏠", f"pesos / mes, {eph['period']}", "ars", "linear", itf_l, "good", "indec_eph",
+             f"Mediana del ingreso total familiar de los hogares del aglomerado urbano (INDEC, EPH {eph['period']}, pesos corrientes, "
+             "ponderador PONDIH). Solo los departamentos de los 31 aglomerados tienen dato; el resto, sin dato.", RAMP_GOOD),
+        lens("m2_usd", "economy", "Precio de departamentos por m²", "l-home", "🏢", "US$ por m², precio de oferta", "float", "linear", m2_l, "neutral",
+             "zonaprop",
+             "Precio medio pedido de departamentos en dólares por m² (Index Zonaprop, avisos publicados; no son precios de escritura). "
+             "Solo CABA, los partidos de GBA Norte, Sur y Oeste, Rosario, Gran Mendoza y Córdoba; el resto, sin dato.", RAMP),
         lens("pobreza", "economy", "Pobreza", "l-poverty", "🏚️", f"% de personas, {pp}", "pct", "linear", pob_l, "bad", "indec_pobreza",
              f"Porcentaje de personas por debajo de la línea de pobreza en el aglomerado urbano de la EPH (INDEC, {pp}). Solo los departamentos "
              f"de los 31 aglomerados tienen dato; el resto, sin dato. Total de los 31 aglomerados: {pob['total']['pobreza']['persons']:.1f}%. "
@@ -815,17 +974,73 @@ def build() -> None:
         t_lenses.append(lens(f"t_{ser['id']}", "terceros", ser["label"], "l-growth", "🔎", ser["unit"], "float", "linear",
                              vals_, "good", "terceros", desc, RAMP_GOOD))
     lenses += t_lenses
+    # English twins of every lens text (web/js/i18n.js shows one language at a time).
+    ppe, epe = pob["period_en"], eph["period_en"]
+    wme, dme = coy.month_label_en(wage_m), coy.month_label_en(dept_m)
+    ytde = nation_econ["act_ytd_label_en"]
+    prelim = ", ".join(y for y, st in vab["status"].items() if st != "definitivo")
+    LENS_EN = {
+        "density": ("Population", "people / km²", "Department residents ÷ the area of its hexes. The same value on every hex of the department."),
+        "unemployment": ("Unemployment", "share of the labour force", "Unemployed ÷ (employed + unemployed), 2022 Census."),
+        "bachelors": ("University degree", "share", "Completed university or postgraduate degree among people whose education level is known."),
+        "growth": ("Growth 2010–2022", "change", "Change in the provincial population between the 2010 and 2022 censuses. The same value across the whole province."),
+        "elders": ("Aged 65 and over", "share", "Share of people aged 65 and over, 2022 Census."),
+        "agriculture": ("Farm employment", "share of the employed", "Employed in agriculture ÷ employed (P33)."),
+        "health": ("Health facilities", "per 10,000 people", "Facilities in the IGN health layer per 10,000 residents of the department. It does not measure beds or quality."),
+        "forest": ("Forest", "share of the hex", "Samples of the hex that fall on IGN tree cover."),
+        "crop": ("Cropland", "share of the hex", "Samples of the hex that fall on IGN cropland."),
+        "pbg_pc": ("GDP per person", "2004 pesos / person", f"Provincial gross value added in {PBG_PC_YEAR} (ECLAC–MECON, constant 2004 pesos) ÷ {PBG_PC_YEAR} Census population. "
+                   "The same value across the whole province. Good for comparing provinces; it is not today's price level."),
+        "pbg_growth": (f"Economic growth {g0}–{g1}", "% per year", f"Average annual change in provincial gross value added at constant 2004 prices, {g0}–{g1} "
+                       f"(ECLAC–MECON; {prelim} preliminary). The same value across the whole province."),
+        "ipcf": ("Per-capita family income", f"pesos / month, {epe}", f"Median per-capita family income of the people in the province's urban aglomerados (INDEC, EPH {epe}, "
+                 "current pesos, weight PONDIH). Rural areas are not covered. The same value across the whole province."),
+        "itf": ("Median household income", f"pesos / month, {epe}", f"Median total family income of the households of the urban aglomerado (INDEC, EPH {epe}, current pesos, "
+                "weight PONDIH). Only the departments of the 31 aglomerados have a value; the rest show no data."),
+        "m2_usd": ("Flat prices per m²", "US$ per m², asking price", "Average asking price of flats in US dollars per m² (Index Zonaprop, published listings; not deed prices). "
+                   "Only CABA, the partidos of GBA Norte, Sur and Oeste, Rosario, Gran Mendoza and Córdoba; the rest show no data."),
+        "pobreza": ("Poverty", f"% of people, {ppe}", f"Share of people below the poverty line in the EPH urban aglomerado (INDEC, {ppe}). Only the departments of the "
+                    f"31 aglomerados have a value; the rest show no data. Total of the 31 aglomerados: {pob['total']['pobreza']['persons']:.1f}%. "
+                    "INDEC advises reading values with a coefficient of variation of 16% to 25% with care, and treating those above 25% as unreliable."),
+        "indigencia": ("Indigence", f"% of people, {ppe}", f"Share of people below the indigence line in the EPH urban aglomerado (INDEC, {ppe}). Only the 31 "
+                       f"aglomerados; the rest show no data. Total: {pob['total']['indigencia']['persons']:.1f}%. Many aglomerados have high coefficients of "
+                       "variation (see the panel)."),
+        "act_2025": ("Activity 2025 (experimental)", "% vs. 2024", "Experimental. 2025 growth of national activity in each industry (INDEC, EMAE) weighted by that "
+                     "industry's share of the province's registered private jobs in 2024 (OEDE–SIPA), as in the IIEP (UBA–CONICET) method. It only "
+                     "reflects each province's industry mix, not how its own firms did; it leaves out the public sector and informal work. It is not an official GDP."),
+        "act_ytd": (f"Activity {ytde} (experimental)", "% vs. the same period a year earlier", f"Experimental. Like the 2025 layer, for {ytde} against the same months "
+                    "of the year before, with that earlier year's registered private job weights. Latest EMAE month: " + coy.month_label_en(emae["last"]) + "."),
+        "wage_prov": ("Formal private wage by province", f"pesos / month, {wme}", f"Average gross pay of registered private-sector employees, {wme} (OEDE from SIPA, "
+                      "current pesos; the latest month without the aguinaldo bonus). The same value across the whole province. Buenos Aires combines "
+                      "the GBA partidos and the rest of the province weighted by jobs."),
+        "wage_dept": ("Formal private wage by department (experimental)", f"pesos / month, {dme}", f"Average pay of registered private-sector employees by department, {dme} "
+                      "(OEDE from SIPA, an experimental series OEDE revises each edition; jobs are placed in the employer's department). CABA is one value "
+                      "for the whole city. Departments OEDE does not publish show no data."),
+        "jobs_dept": ("Registered private jobs, year on year (experimental)", f"% {dme} vs. a year earlier", f"Change in registered private wage jobs in the "
+                      f"department between {dme} and the same month a year earlier (OEDE from SIPA, experimental series). CABA is one value for the whole city."),
+    }
+    for ser in terceros["series"]:
+        if ser.get("lens"):
+            src_ = ser.get("source_url") or ""
+            LENS_EN[f"t_{ser['id']}"] = (ser["label_en"], ser["unit_en"],
+                f"{'Official from each province, not comparable' if ser['group'] == 'official' else 'Third-party estimate, not official'}. "
+                f"{ser['institution_en']} ({ser['published']}). {ser['period_en'][:1].upper() + ser['period_en'][1:]}. {ser['method_en']}"
+                f"{' ' + ser['source_note_en'] if ser.get('source_note_en') else ''}{' Source: ' + src_ if src_ else ''}")
+    for l in lenses:
+        name_en, unit_en, desc_en = LENS_EN[l["id"]]
+        l.update(name_en=name_en, unit_en=unit_en, description_en=desc_en)
     write_web("lenses.json", {
-        "vintage": "Censo 2022, IGN, Natural Earth, CEPAL–MECON (VAB provincial), INDEC EPH y EMAE, OEDE–SIPA",
+        "vintage": "Censo 2022, IGN, Natural Earth, CEPAL–MECON (VAB provincial), INDEC EPH y EMAE, OEDE–SIPA, Zonaprop",
+        "vintage_en": "2022 Census, IGN, Natural Earth, ECLAC–MECON (provincial GVA), INDEC EPH and EMAE, OEDE–SIPA, Zonaprop",
         "groups": [
-            {"id": "people", "name": "Gente"},
-            {"id": "work", "name": "Trabajo"},
-            {"id": "knowledge", "name": "Conocimiento"},
-            {"id": "services", "name": "Servicios"},
-            {"id": "land", "name": "Tierra"},
-            {"id": "economy", "name": "Economía", "icon": "g-prosperity"},
-            {"id": "recent", "name": "Coyuntura 2025–2026", "icon": "g-prosperity"},
-            {"id": "terceros", "name": "Estimaciones y proyecciones privadas", "icon": "g-prosperity"},
+            {"id": "people", "name": "Gente", "name_en": "People"},
+            {"id": "work", "name": "Trabajo", "name_en": "Work"},
+            {"id": "knowledge", "name": "Conocimiento", "name_en": "Knowledge"},
+            {"id": "services", "name": "Servicios", "name_en": "Services"},
+            {"id": "land", "name": "Tierra", "name_en": "Land"},
+            {"id": "economy", "name": "Economía", "name_en": "Economy", "icon": "g-prosperity"},
+            {"id": "recent", "name": "Coyuntura 2025–2026", "name_en": "Recent conditions 2025–2026", "icon": "g-prosperity"},
+            {"id": "terceros", "name": "Estimaciones y proyecciones privadas", "name_en": "Private estimates and projections", "icon": "g-prosperity"},
         ],
         "lenses": lenses,
     })
