@@ -1,5 +1,5 @@
 // Shared building blocks for the city and state panels (both render into #city-panel).
-import { compact, dollars, esc, int, money, pct, yieldValue } from "../format.js";
+import { compact, esc, int, money, pct, yieldValue, dollars } from "../format.js";
 import { icon, glyph } from "./icon.js";
 
 // Industry → a "district" glyph: SVG icons i-<key> from icons.js; these emoji are only the fallback.
@@ -44,7 +44,6 @@ export function statRow(ic, fallback, label, v, nv, fmt, higherIsGood) {
 export function amenities(o, n) {
   return `
     ${statRow("unemployment", "😐", "Desocupación", o.unemployment, n.unemployment, (x) => pct(x), false)}
-    ${statRow("l-income", "💵", "Ingreso mediano del hogar", o.median_income, n.median_income, dollars, true)}
     ${statRow("l-home", "🏠", "Valor mediano de la vivienda", o.home_value, n.home_value, dollars, null)}
     ${statRow("l-homeownership", "🔑", "Alquiler mediano / mes", o.median_rent, n.median_rent, dollars, false)}
     ${statRow(null, "⚖️", "Alquiler ÷ ingreso", o.rent_burden, n.rent_burden, (x) => pct(x), false)}`;
@@ -76,10 +75,40 @@ export function industries(o, nation, limit = 0) {
     .join("");
 }
 
+// Economy rows: provincial VAB per person and real growth (CEPAL–MECON) and EPH income. A missing value reads
+// "sin dato", never zero. `rk` (optional) is econ_ranks of a province; `of` the number of provinces.
+const NA = "sin dato";
+const pesos = (x) => (x == null ? NA : "$" + Math.round(x).toLocaleString("es-AR"));
+const signed = (g, d = 1) => (g == null ? NA : `${g >= 0 ? "+" : "−"}${Math.abs(g * 100).toFixed(d)}%`);
+const rankNote = (rk, key, of) => (rk?.[key] ? ` <span class="muted" title="Puesto entre ${of} jurisdicciones (1 = más alto)">#${rk[key]} de ${of}</span>` : "");
+
+export function economy(o, n, rk = null, of = 24, { pbg = true } = {}) {
+  const rows = [];
+  if (pbg) {
+    const yr = o.pbg_pc_year || n.pbg_pc_year;
+    const idx = o.pbg_pc != null && n.pbg_pc && o !== n ? ` <span class="muted" title="Índice: país = 100">· índice ${Math.round((o.pbg_pc / n.pbg_pc) * 100)}</span>` : "";
+    rows.push(statRow("y-gold", "💰", `PBG por hab.${yr ? ` ${yr} ($ de 2004)` : ""}`, o.pbg_pc, n.pbg_pc, pesos, true)
+      .replace(/<\/span><\/div>$/, `${idx}${rankNote(rk, "pbg_pc", of)}</span></div>`));
+    const gy = o.pbg_growth_years || n.pbg_growth_years;
+    const g = `<div class="stat-row" title="${esc(o.pbg_growth_total != null ? `Variación total ${signed(o.pbg_growth_total)} en ${gy?.[0]}–${gy?.[1]}, precios constantes` : "")}">
+      <span class="sl">${icon("l-growth", "📈", { size: 14 })}Crecimiento real${gy ? ` ${gy[0]}–${gy[1]}` : ""}</span>
+      <span><b>${o.pbg_growth == null ? NA : `${signed(o.pbg_growth)} por año`}</b>${
+        n.pbg_growth != null && o !== n ? `<span class="cmp">país ${signed(n.pbg_growth)}</span>` : ""}${rankNote(rk, "pbg_growth", of)}</span></div>`;
+    rows.push(g);
+  }
+  const per = o.ipcf_period || n.ipcf_period;
+  rows.push(statRow("l-income", "💵", `Ingreso per cápita fam.${per ? ` ${per}` : ""}`, o.ipcf_median, n.ipcf_median,
+    (x) => (x == null ? NA : `${pesos(x)}/mes`), true).replace(/<\/span><\/div>$/, `${rankNote(rk, "ipcf_median", of)}</span></div>`));
+  if (o.ipcf_aglomerados?.length && o !== n) {
+    rows.push(`<p class="muted" style="margin:2px 0 0;font-size:11px">Mediana por persona, EPH: ${esc(o.ipcf_aglomerados.join(", "))}${o.ipcf_sample ? ` · ${o.ipcf_sample.toLocaleString("es-AR")} personas en la muestra` : ""}. Solo población urbana.</p>`);
+  }
+  return rows.join("");
+}
+
 export const gdpRow = (o) =>
   o.gdp != null
     ? `<div class="stat-row"><span class="sl">${icon("y-gold", "💰", { size: 14 })}PBI${o.gdp_year ? ` (${o.gdp_year})` : ""}</span><span><b>${money(o.gdp)}</b>${
-        o.population ? `<span class="cmp">${money(o.gdp / o.population)} per person</span>` : ""}</span></div>`
+        o.population ? `<span class="cmp">${money(o.gdp / o.population)} por persona</span>` : ""}</span></div>`
     : "";
 
 // " · ▲ 3.4% since 2021" from growth / growth_years (cities and states), compared with the U.S. in the tooltip.

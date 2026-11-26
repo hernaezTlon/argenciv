@@ -1,7 +1,7 @@
 import { css } from "../color.js";
 import { esc, popShort } from "../format.js";
 import { isCapital } from "../world.js";
-import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel } from "./infoPanel.js";
+import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel, economy } from "./infoPanel.js";
 
 /**
  * Opens the panel for state `idx` (index into world.json states / states.json).
@@ -40,12 +40,14 @@ export function openStatePanel(idx, ctx) {
     headExtra: hasEcon ? popLine(st, growthSpan(st, n)) : "",
     sections: [
       st.yields && { title: "Yields · rank among states", html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count)}</div>` },
-      hasEcon && { title: "Amenities &amp; Housing", html: amenities(st, n) + gdpRow(st) },
+      hasEcon && { title: "Economía", html: economy(st, n, st.econ_ranks, count) },
+      hasEcon && { title: "Trabajo y vivienda", html: amenities(st, n) + gdpRow(st) },
       st.jobs && { title: "Top industries · where people work", html: industries(st, nation, 8) },
       { title: "Biggest cities", html: cityRows },
       !hasEcon && { title: "Data", html: `<p class="muted">State statistics are not in this data build (states.json is missing).</p>` },
     ],
-    foot: `Source: ${esc(nation.vintage)}${nation.gdp_vintage ? `; GDP: ${esc(nation.gdp_vintage)}` : ""}. Ranks are among the ${count} mapped states + DC (1 = largest).`,
+    foot: `Fuente: ${esc(nation.vintage)}${nation.gdp_vintage ? `; PBI: ${esc(nation.gdp_vintage)}` : ""}${
+      nation.pbg_vintage ? `; PBG: ${esc(nation.pbg_vintage)}` : ""}${nation.ipcf_vintage ? `; ingreso: ${esc(nation.ipcf_vintage)}` : ""}. Puestos entre las ${count} jurisdicciones (1 = más alto).`,
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
     wire(panel) {

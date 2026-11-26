@@ -1,7 +1,7 @@
 import { css } from "../color.js";
 import { esc } from "../format.js";
 import { isCapital } from "../world.js";
-import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel, hidePanel } from "./infoPanel.js";
+import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel, hidePanel, economy } from "./infoPanel.js";
 
 /**
  * ctx: {w, nation, onClose, onPedia, onState(stateIndex)}
@@ -31,10 +31,12 @@ export function openCityPanel(city, ctx) {
     headExtra: popLine(city, growth),
     sections: [
       { title: "Rendimientos", html: `<div class="yield-grid">${yieldGrid(nation, city.yields)}</div>` },
+      { title: "Ingreso", html: economy(city, n, null, 0, { pbg: false }) },
       { title: "Trabajo y vivienda", html: amenities(city, n) + gdpRow(city) },
       { title: "Dónde trabaja la gente", html: industries(city, nation) },
     ],
-    foot: `Fuente: ${esc(nation.vintage)}${nation.gdp_vintage ? `. PBI: ${esc(nation.gdp_vintage)}` : ""}.
+    foot: `Fuente: ${esc(nation.vintage)}${nation.gdp_vintage ? `. PBI: ${esc(nation.gdp_vintage)}` : ""}${
+      nation.ipcf_vintage ? `. Ingreso: ${esc(nation.ipcf_vintage)}, aglomerado urbano` : ""}.
       El ×N verde es la proporción de esa rama respecto del país.`,
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,

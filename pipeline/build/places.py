@@ -13,9 +13,9 @@ from collections import Counter, defaultdict
 
 from ..core.geo import MapProjection
 from ..core.hexgrid import HexGrid
-from ..core.store import load_interim, write_web
+from ..core.store import load_interim, load_interim_payload, write_web
 
-REQUIRES = ["_world", "ign_boundaries", "indec_census", "ign_infra", "indec_pbi"]
+REQUIRES = ["_world", "ign_boundaries", "indec_census", "ign_infra", "indec_pbi", "cepal_vab", "indec_eph"]
 PRODUCES = ["cities.json", "states.json", "nation.json", "counties.json", "lenses.json"]
 
 HEX_AREA = 1.5 * math.sqrt(3) * 25.0 ** 2
@@ -183,6 +183,83 @@ def econ(pop, employed, unemp, jobs, gold=None, growth_v=None, years=None):
     }
 
 
+# --- economy: CEPAL provincial VAB (constant 2004 pesos) and EPH income ----------------------------------------
+# Per person: VAB of the census year ÷ Censo 2022 population, so numerator and denominator are the same year.
+PBG_PC_YEAR = 2022
+# Real growth: average annual rate over the last ten years of the CEPAL series (the last two are preliminary).
+PBG_GROWTH_SPAN = 10
+
+# Departments (folded name, by province code) that make up each EPH aglomerado, for city panels.
+# Only the departments that hold the agglomerate; a city outside these shows "sin dato".
+GBA_PARTIDOS = [
+    "almirante brown", "avellaneda", "berazategui", "esteban echeverria", "ezeiza", "florencio varela",
+    "general san martin", "hurlingham", "ituzaingo", "jose c. paz", "la matanza", "lanus", "lomas de zamora",
+    "malvinas argentinas", "merlo", "moreno", "moron", "quilmes", "san fernando", "san isidro", "san miguel",
+    "tigre", "tres de febrero", "vicente lopez",
+]
+AGLO_DEPTS = {
+    2: [("06", "la plata"), ("06", "berisso"), ("06", "ensenada")],
+    3: [("06", "bahia blanca")],
+    4: [("82", "rosario")],
+    5: [("82", "la capital")],
+    6: [("30", "parana")],
+    7: [("54", "capital")],
+    8: [("22", "san fernando")],
+    9: [("26", "escalante")],
+    10: [("50", d) for d in ("capital", "godoy cruz", "guaymallen", "las heras", "lujan de cuyo", "maipu")],
+    12: [("18", "capital")],
+    13: [("14", "capital")],
+    14: [("30", "concordia")],
+    15: [("34", "formosa")],
+    17: [("58", "confluencia")],
+    18: [("86", "capital"), ("86", "banda")],
+    19: [("38", "dr. manuel belgrano"), ("38", "palpala")],
+    20: [("78", "guer aike")],
+    22: [("10", "capital"), ("10", "valle viejo"), ("10", "fray mamerto esquiu")],
+    23: [("66", "capital")],
+    25: [("46", "capital")],
+    26: [("74", "juan martin de pueyrredon")],
+    27: [("70", d) for d in ("capital", "rawson", "rivadavia", "chimbas", "santa lucia")],
+    29: [("90", d) for d in ("capital", "yerba buena", "tafi viejo", "cruz alta", "lules")],
+    30: [("42", "capital"), ("42", "toay")],
+    31: [("94", "ushuaia"), ("94", "rio grande")],
+    33: [("06", d) for d in GBA_PARTIDOS],
+    34: [("06", "general pueyrredon")],
+    36: [("14", "rio cuarto")],
+    38: [("06", "san nicolas"), ("82", "constitucion")],
+    91: [("26", "rawson")],
+    93: [("62", "adolfo alsina"), ("06", "patagones")],
+}
+
+
+def vab_econ(vab, code, pop):
+    """{pbg_* fields} for one province (or the nation when code is None) from the CEPAL interim."""
+    years = vab["years"]
+    series = vab["provinces"].get(code) if code else {
+        y: sum(v[y] for v in vab["provinces"].values()) for y in map(str, years)}
+    last = years[-1]
+    first = last - PBG_GROWTH_SPAN
+    out = {"pbg": None, "pbg_pc": None, "pbg_pc_year": None, "pbg_growth": None, "pbg_growth_total": None,
+           "pbg_growth_years": None}
+    if not series:
+        return out
+    v_pc = series.get(str(PBG_PC_YEAR))
+    if v_pc and pop:
+        out.update(pbg=round(v_pc * 1e6), pbg_pc=round(v_pc * 1e6 / pop, 1), pbg_pc_year=PBG_PC_YEAR)
+    a, b = series.get(str(first)), series.get(str(last))
+    if a and b:
+        out.update(pbg_growth=round((b / a) ** (1 / PBG_GROWTH_SPAN) - 1, 5), pbg_growth_total=round(b / a - 1, 4),
+                   pbg_growth_years=[first, last])
+    return out
+
+
+def eph_econ(row, period):
+    if not row:
+        return {"ipcf_median": None, "ipcf_mean": None, "ipcf_period": None, "ipcf_sample": None, "ipcf_aglomerados": None}
+    return {"ipcf_median": row["median"], "ipcf_mean": row["mean"], "ipcf_period": period, "ipcf_sample": row["sample"],
+            "ipcf_aglomerados": row.get("aglomerados") or ([row["name"]] if row.get("name") else None)}
+
+
 def add(a, b):
     """Sum two job dicts. None + None stays None; a number plus None is the number."""
     out = {}
@@ -228,6 +305,18 @@ def build() -> None:
     census = load_interim("indec_census")
     infra = load_interim("ign_infra")
     pbi = load_interim("indec_pbi")
+    vab = load_interim("cepal_vab")
+    eph = load_interim("indec_eph")
+    # Department geoid → EPH aglomerado code (via the folded department name).
+    aglo_of_dept = {}
+    by_prov_name = {(c["state_fips"], fold(c["name"])): c["geoid"] for c in bounds["counties"]}
+    for code, depts_ in AGLO_DEPTS.items():
+        for prov_code, dname in depts_:
+            g = by_prov_name.get((prov_code, dname))
+            if g is None:
+                print(f"    ! EPH aglomerado {code}: department {dname!r} ({prov_code}) not found")
+            else:
+                aglo_of_dept[g] = str(code)
     proj = MapProjection(**world["projection"])
     grid = HexGrid(**world["grid"])
     owner, county = world["owner"], world["county"]
@@ -359,6 +448,7 @@ def build() -> None:
             **econ(prov["pop_2022"], emp or None, rate(un_n, emp + un_n) if emp + un_n else None,
                    jobs if have_jobs else {k: None for k in JOB_KEYS}, None, None, None),
         }
+        city.update(eph_econ(eph["aglomerados"].get("32"), eph["period"]))
         if cell not in city["footprint"]:
             city["footprint"] = sorted(set(city["footprint"]) | {cell})
         cities.append(city)
@@ -401,6 +491,7 @@ def build() -> None:
             "cell": cell, "counties": [raw["geoid"]],
             "footprint": sorted(set(cells) | {cell}),
             **econ(pop, raw["employed"], raw["unemployment"], raw["jobs"], None, None, None),
+            **eph_econ(eph["aglomerados"].get(aglo_of_dept.get(raw["geoid"], "")), eph["period"]),
         })
 
     cities.sort(key=lambda c: -c["population"])
@@ -452,8 +543,19 @@ def build() -> None:
             **econ(pop, emp or None, rate(un_n, emp + un_n) if any_row and emp + un_n else None,
                    jobs if any_row else {k: None for k in JOB_KEYS}, None, gth, [2010, 2022] if gth is not None else None),
             "label": label, "land": land, "energy": None,
+            **vab_econ(vab, code, pop),
+            **eph_econ(eph["provinces"].get(code), eph["period"]),
         })
     apply_ranks(states_out, [(y[0], lambda s, k=y[0]: s["yields"][k]) for y in YIELD_SPEC])
+    # Economy ranks live apart from "ranks", whose keys the data contract fixes to the yields.
+    for key in ("pbg_pc", "pbg_growth", "ipcf_median"):
+        have = sorted((s for s in states_out if s[key] is not None), key=lambda s: -s[key])
+        for n_, s in enumerate(have, 1):
+            s.setdefault("econ_ranks", {})[key] = n_
+    for s in states_out:
+        s.setdefault("econ_ranks", {})
+        for key in ("pbg_pc", "pbg_growth", "ipcf_median"):
+            s["econ_ranks"].setdefault(key, None)
 
     # --- nation ----------------------------------------------------------------------------------------------------
     nat_jobs = {k: 0 for k in JOB_KEYS}
@@ -469,6 +571,9 @@ def build() -> None:
     nat_g = growth(nat_2010, nat_pop)
     nation_econ = econ(nat_pop, nat_emp or None, rate(nat_un, nat_emp + nat_un) if nat_emp + nat_un else None,
                        nat_jobs, pbi["pesos"], nat_g, [2010, 2022])
+    # Nation = sum of the 24 jurisdictions (the small "no distribuido" VAB is left out, so provinces average to it).
+    nation_econ.update(vab_econ(vab, None, nat_pop))
+    nation_econ.update(eph_econ({**eph["nation"], "aglomerados": ["31 aglomerados urbanos"]}, eph["period"]))
     yields_meta = [
         {"key": k, "icon": icon, "emoji": em, "label": lab, "color": col, "unit": unit, "industries": inds, "description": desc}
         for k, icon, em, lab, col, unit, inds, desc in YIELD_SPEC
@@ -477,6 +582,9 @@ def build() -> None:
         "vintage": "Censo Nacional 2022",
         "year": 2022,
         "gdp_vintage": f"INDEC, PIB {pbi['year']} en pesos corrientes (serie 166.2)",
+        "pbg_vintage": f"CEPAL–MECON, VAB provincial a precios de 2004 ({vab['years'][0]}–{vab['years'][-1]}; "
+                       f"{', '.join(y for y, st in vab['status'].items() if st != 'definitivo')} preliminares)",
+        "ipcf_vintage": load_interim_payload("indec_eph").get("vintage"),
         "nation": nation_econ,
         "yields": yields_meta,
         "industries": INDUSTRY_LABELS,
@@ -547,12 +655,20 @@ def build() -> None:
     elder = [None] * n
     agro = [None] * n
     hlth = [None] * n
+    pbg_pc_l = [None] * n
+    pbg_g_l = [None] * n
+    ipcf_l = [None] * n
+    st_by_fips = {s["fips"]: s for s in states_out}
     by_g = {r["geoid"]: r for r in county_rows_raw}
     gth_by_fips = {s["fips"]: s["growth"] for s in states_out}
     for i, o in enumerate(owner):
         if o < 0:
             continue
         grow[i] = gth_by_fips.get(fips[o])
+        st_ = st_by_fips.get(fips[o]) or {}
+        pbg_pc_l[i] = st_.get("pbg_pc")
+        pbg_g_l[i] = round(st_["pbg_growth"] * 100, 2) if st_.get("pbg_growth") is not None else None  # percent: can be negative
+        ipcf_l[i] = st_.get("ipcf_median")
         if county[i] < 0:
             continue
         raw = by_g[geoids[county[i]]]
@@ -586,14 +702,27 @@ def build() -> None:
         lens("crop", "land", "Cultivo", "l-farmland", "🌽", "parte del hexágono", "pct", "linear", crop_l, "neutral", "ign_land",
              "Muestras del hexágono que caen en terreno para cultivo del IGN.", RAMP_GOOD),
     ]
+    g0, g1 = nation_econ["pbg_growth_years"] or (None, None)
+    lenses += [
+        lens("pbg_pc", "economy", "PBG por habitante", "y-gold", "💰", "pesos de 2004 / hab.", "ars", "log", pbg_pc_l, "good", "cepal_vab",
+             f"Valor agregado bruto provincial de {PBG_PC_YEAR} (CEPAL–MECON, pesos constantes de 2004) ÷ población del Censo {PBG_PC_YEAR}. "
+             "Es el mismo valor en toda la provincia. Sirve para comparar provincias, no es un precio de hoy.", RAMP_GOOD),
+        lens("pbg_growth", "economy", f"Crecimiento económico {g0}–{g1}", "l-growth", "📈", "% por año", "float", "linear", pbg_g_l, "good", "cepal_vab",
+             f"Tasa anual promedio de variación del valor agregado bruto provincial a precios constantes de 2004, {g0}–{g1} "
+             f"(CEPAL–MECON; {', '.join(y for y, st in vab['status'].items() if st != 'definitivo')} preliminares). Es el mismo valor en toda la provincia.", RAMP_GOOD),
+        lens("ipcf", "economy", "Ingreso per cápita familiar", "l-income", "💵", f"pesos / mes, {eph['period']}", "ars", "linear", ipcf_l, "good", "indec_eph",
+             f"Mediana del ingreso per cápita familiar de las personas de los aglomerados urbanos de la provincia (INDEC, EPH {eph['period']}, "
+             "pesos corrientes, ponderador PONDIH). No cubre zonas rurales. Es el mismo valor en toda la provincia.", RAMP_GOOD),
+    ]
     write_web("lenses.json", {
-        "vintage": "Censo 2022, IGN y Natural Earth",
+        "vintage": "Censo 2022, IGN, Natural Earth, CEPAL–MECON (VAB provincial) e INDEC EPH",
         "groups": [
             {"id": "people", "name": "Gente"},
             {"id": "work", "name": "Trabajo"},
             {"id": "knowledge", "name": "Conocimiento"},
             {"id": "services", "name": "Servicios"},
             {"id": "land", "name": "Tierra"},
+            {"id": "economy", "name": "Economía", "icon": "g-prosperity"},
         ],
         "lenses": lenses,
     })
