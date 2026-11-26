@@ -1,7 +1,7 @@
 import { css } from "../color.js";
 import { esc, popShort } from "../format.js";
 import { isCapital } from "../world.js";
-import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel, economy } from "./infoPanel.js";
+import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel, economy, recent } from "./infoPanel.js";
 
 /**
  * Opens the panel for state `idx` (index into world.json states / states.json).
@@ -15,7 +15,7 @@ export function openStatePanel(idx, ctx) {
   let st = ctx.states?.[idx];
   if (st && geo.fips && st.fips && st.fips !== geo.fips) st = ctx.states.find((s) => s.fips === geo.fips);
   st = st || { ...geo };
-  const name = st.name || geo.name || "State";
+  const name = st.name || geo.name || "Provincia";
   const abbr = st.abbr || geo.abbr || "";
   const count = ctx.states?.length || w.raw.states.length;
 
@@ -29,7 +29,7 @@ export function openStatePanel(idx, ctx) {
             <span class="cr-pop">${popShort(c.population)}</span><span class="cr-go" aria-hidden="true">›</span></button>`;
         })
         .join("")}</div>`
-    : `<p class="muted">No metro or micro areas in this state's data.</p>`;
+    : `<p class="muted">No hay ciudades de esta provincia en los datos.</p>`;
 
   const hasEcon = st.population != null || st.yields;
   showPanel({
@@ -39,15 +39,17 @@ export function openStatePanel(idx, ctx) {
     sub: `${esc(abbr)}${geo.fips ? ` · FIPS ${esc(geo.fips)}` : ""}`,
     headExtra: hasEcon ? popLine(st, growthSpan(st, n)) : "",
     sections: [
-      st.yields && { title: "Yields · rank among states", html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count)}</div>` },
+      st.yields && { title: "Rendimientos · puesto entre provincias", html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count)}</div>` },
       hasEcon && { title: "Economía", html: economy(st, n, st.econ_ranks, count) },
+      hasEcon && "act_2025" in st && { title: "Coyuntura 2025–2026", html: recent(st, n, st.econ_ranks, count) },
       hasEcon && { title: "Trabajo y vivienda", html: amenities(st, n) + gdpRow(st) },
-      st.jobs && { title: "Top industries · where people work", html: industries(st, nation, 8) },
-      { title: "Biggest cities", html: cityRows },
-      !hasEcon && { title: "Data", html: `<p class="muted">State statistics are not in this data build (states.json is missing).</p>` },
+      st.jobs && { title: "Principales ramas · dónde trabaja la gente", html: industries(st, nation, 8) },
+      { title: "Ciudades más grandes", html: cityRows },
+      !hasEcon && { title: "Datos", html: `<p class="muted">Faltan las estadísticas provinciales en esta versión de los datos (no está states.json).</p>` },
     ],
     foot: `Fuente: ${esc(nation.vintage)}${nation.gdp_vintage ? `; PBI: ${esc(nation.gdp_vintage)}` : ""}${
-      nation.pbg_vintage ? `; PBG: ${esc(nation.pbg_vintage)}` : ""}${nation.ipcf_vintage ? `; ingreso: ${esc(nation.ipcf_vintage)}` : ""}. Puestos entre las ${count} jurisdicciones (1 = más alto).`,
+      nation.pbg_vintage ? `; PBG: ${esc(nation.pbg_vintage)}` : ""}${nation.ipcf_vintage ? `; ingreso: ${esc(nation.ipcf_vintage)}` : ""}${
+      nation.act_vintage ? `; actividad (experimental): ${esc(nation.act_vintage)}` : ""}${nation.oede_vintage ? `; empleo y salarios: ${esc(nation.oede_vintage)}` : ""}. Puestos entre las ${count} jurisdicciones (1 = más alto).`,
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
     wire(panel) {

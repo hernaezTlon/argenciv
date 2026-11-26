@@ -23,7 +23,7 @@ export function yieldGrid(nation, yields, ranks = null, rankOf = 0) {
         <div class="ico" style="color:${esc(y.color)}">${glyph(y, 20)}</div>
         <div class="val" style="color:${esc(y.color)}">${yieldValue(y, v)}</div>
         <div class="lbl">${esc(label)}</div>
-        ${r ? `<div class="rank" title="Rank among the ${rankOf} mapped states (1 = largest)">#${r} of ${rankOf}</div>` : ""}</div>`;
+        ${r ? `<div class="rank" title="Puesto entre las ${rankOf} jurisdicciones (1 = más alto)">#${r} de ${rankOf}</div>` : ""}</div>`;
     })
     .join("");
 }
@@ -65,7 +65,7 @@ export function industries(o, nation, limit = 0) {
       const share = v / total;
       const nShare = (n.jobs?.[k] || 0) / nTotal;
       const lq = nShare > 0 ? share / nShare : 1;
-      const tip = `Share of jobs is ${lq.toFixed(1)}× the national share`;
+      const tip = `La proporción de empleo en esta rama es ${lq.toFixed(1)}× la del país`;
       const badge = lq >= 1.3 ? `<span class="lq hi" title="${tip}">×${lq.toFixed(1)}</span>`
         : lq <= 0.6 ? `<span class="lq lo" title="${tip}">×${lq.toFixed(1)}</span>` : "";
       return `<div class="ind"><span aria-hidden="true">${icon(`i-${k}`, DISTRICT_ICON[k] || "•")}</span>
@@ -105,6 +105,37 @@ export function economy(o, n, rk = null, of = 24, { pbg = true } = {}) {
   return rows.join("");
 }
 
+// 2025–2026 rows: experimental activity (EMAE × SIPA job mix), registered private jobs and wages (OEDE–SIPA).
+// Provinces and the nation carry act_*, priv_jobs*, wage_priv*; cities carry wage_dept* from their department.
+const pctRow = (ic, fb, label, v, nv, tip = "", rk = null, key = "", of = 24, isNation = false) =>
+  `<div class="stat-row"${tip ? ` title="${esc(tip)}"` : ""}><span class="sl">${icon(ic, fb, { size: 14 })}${esc(label)}</span>
+    <span><b>${signed(v)}</b>${nv != null && !isNation ? `<span class="cmp">país ${signed(nv)}</span>` : ""}${rankNote(rk, key, of)}</span></div>`;
+
+export function recent(o, n, rk = null, of = 24) {
+  const isNation = o === n;
+  const rows = [];
+  if ("act_2025" in o) {
+    const exp = "Experimental: crecimiento nacional de cada rama (INDEC, EMAE) ponderado por el peso de la rama en el empleo privado registrado de la provincia (OEDE–SIPA), método del IIEP (UBA–CONICET). Refleja solo la mezcla de sectores; no es un PBG oficial.";
+    rows.push(pctRow("l-growth", "🏭", "Actividad 2025 (exp.)", o.act_2025, n.act_2025, exp, rk, "act_2025", of, isNation));
+    rows.push(pctRow("l-growth", "⚙️", `Actividad ${o.act_ytd_label || n.act_ytd_label || ""} (exp.)`, o.act_ytd, n.act_ytd, exp, rk, "act_ytd", of, isNation));
+    rows.push(pctRow("pop", "👷", `Empleo privado registrado ${o.priv_jobs_period || ""}, interanual`, o.priv_jobs_yoy, n.priv_jobs_yoy,
+      `${o.priv_jobs != null ? o.priv_jobs.toLocaleString("es-AR") + " puestos asalariados privados; " : ""}variación contra el mismo trimestre del año anterior (OEDE–SIPA).`,
+      rk, "priv_jobs_yoy", of, isNation));
+    const idx = o.wage_priv_index != null && !isNation ? ` <span class="muted" title="Índice: país = 100">· índice ${o.wage_priv_index}</span>` : "";
+    rows.push(statRow("l-income", "🧾", `Salario formal privado ${o.wage_priv_period || ""}`, o.wage_priv, isNation ? null : n.wage_priv,
+      (x) => (x == null ? NA : `${pesos(x)}/mes`), true).replace(/<\/span><\/div>$/, `${idx}${rankNote(rk, "wage_priv", of)}</span></div>`));
+  }
+  if ("wage_dept" in o) {
+    rows.push(statRow("l-income", "🧾", `Salario formal privado del depto. ${o.wage_dept_period || ""}`, o.wage_dept, n.wage_priv_dept_month,
+      (x) => (x == null ? NA : `${pesos(x)}/mes`), true));
+    rows.push(pctRow("pop", "👷", "Empleo privado registrado, interanual", o.wage_dept_jobs_yoy, null,
+      o.wage_dept_jobs != null ? `${o.wage_dept_jobs.toLocaleString("es-AR")} puestos asalariados privados en el departamento` : ""));
+    rows.push(`<p class="muted" style="margin:2px 0 0;font-size:11px">Serie experimental de OEDE–SIPA por departamento: asalariados registrados del sector privado, pesos corrientes, remuneración bruta.${
+      o.wage_dept != null && n.wage_priv_dept_month ? " La comparación es con el promedio del país del mismo mes." : ""}</p>`);
+  }
+  return rows.join("");
+}
+
 export const gdpRow = (o) =>
   o.gdp != null
     ? `<div class="stat-row"><span class="sl">${icon("y-gold", "💰", { size: 14 })}PBI${o.gdp_year ? ` (${o.gdp_year})` : ""}</span><span><b>${money(o.gdp)}</b>${
@@ -117,12 +148,12 @@ export function growthSpan(o, n = null) {
   if (!Number.isFinite(o?.growth)) return "";
   const yrs = Array.isArray(o.growth_years) && o.growth_years.length === 2 ? o.growth_years : null;
   const p = (g) => `${g >= 0 ? "+" : "−"}${Math.abs(g * 100).toFixed(1)}%`;
-  const period = yrs ? `${yrs[0]}–${yrs[1]}` : "the last few years";
+  const period = yrs ? `${yrs[0]}–${yrs[1]}` : "los últimos años";
   const us = Number.isFinite(n?.growth) ? ` (país ${p(n.growth)})` : "";
-  const tip = `Population change ${period}, Census population estimates: ${p(o.growth)}${us}`;
+  const tip = `Variación de la población ${period}, censos nacionales: ${p(o.growth)}${us}`;
   const cls = o.growth >= 0 ? "good" : "bad";
   return ` · <span class="growth ${cls}" title="${esc(tip)}">${o.growth >= 0 ? "▲" : "▼"} ${Math.abs(o.growth * 100).toFixed(1)}%${
-    yrs ? ` <span class="since">since ${yrs[0]}</span>` : ""}</span>`;
+    yrs ? ` <span class="since">desde ${yrs[0]}</span>` : ""}</span>`;
 }
 
 export const popLine = (o, extra = "") =>
@@ -135,13 +166,13 @@ export const popLine = (o, extra = "") =>
 export function showPanel(spec) {
   const panel = panelEl();
   panel.dataset.kind = spec.kind;
-  panel.setAttribute("aria-label", `${spec.kind === "state" ? "State" : "City"}: ${spec.title}`);
+  panel.setAttribute("aria-label", `${spec.kind === "state" ? "Provincia" : "Ciudad"}: ${spec.title}`);
   panel.innerHTML = `
     <div class="sheet-grip" aria-hidden="true"></div>
     <div class="cp-head">
       <div class="stripe" style="background:${spec.stripe}"></div>
-      <button class="icon-btn cp-close" aria-label="Close panel (Esc)" title="Close (Esc)">${icon("close", "✕", { size: 13 })}</button>
-      <div class="cp-kind">${spec.kind === "state" ? "State" : "City"}</div>
+      <button class="icon-btn cp-close" aria-label="Cerrar panel (Esc)" title="Cerrar (Esc)">${icon("close", "✕", { size: 13 })}</button>
+      <div class="cp-kind">${spec.kind === "state" ? "Provincia" : "Ciudad"}</div>
       <h2 class="cp-name">${spec.titleHtml ?? esc(spec.title)}</h2>
       ${spec.sub ? `<div class="cp-full">${spec.sub}</div>` : ""}
       ${spec.headExtra || ""}

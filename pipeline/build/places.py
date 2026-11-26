@@ -14,8 +14,9 @@ from collections import Counter, defaultdict
 from ..core.geo import MapProjection
 from ..core.hexgrid import HexGrid
 from ..core.store import load_interim, load_interim_payload, write_web
+from . import coyuntura as coy
 
-REQUIRES = ["_world", "ign_boundaries", "indec_census", "ign_infra", "indec_pbi", "cepal_vab", "indec_eph"]
+REQUIRES = ["_world", "ign_boundaries", "indec_census", "ign_infra", "indec_pbi", "cepal_vab", "indec_eph", "indec_emae", "oede_sipa"]
 PRODUCES = ["cities.json", "states.json", "nation.json", "counties.json", "lenses.json"]
 
 HEX_AREA = 1.5 * math.sqrt(3) * 25.0 ** 2
@@ -307,6 +308,10 @@ def build() -> None:
     pbi = load_interim("indec_pbi")
     vab = load_interim("cepal_vab")
     eph = load_interim("indec_eph")
+    emae = load_interim("indec_emae")
+    oede = load_interim("oede_sipa")
+    prov_wages, wage_m = coy.province_wages(oede)
+    dept_rows, dept_m = coy.department_rows(oede)
     # Department geoid → EPH aglomerado code (via the folded department name).
     aglo_of_dept = {}
     by_prov_name = {(c["state_fips"], fold(c["name"])): c["geoid"] for c in bounds["counties"]}
@@ -449,6 +454,7 @@ def build() -> None:
                    jobs if have_jobs else {k: None for k in JOB_KEYS}, None, None, None),
         }
         city.update(eph_econ(eph["aglomerados"].get("32"), eph["period"]))
+        city.update(coy.city_fields(city["counties"], dept_rows, dept_m))
         if cell not in city["footprint"]:
             city["footprint"] = sorted(set(city["footprint"]) | {cell})
         cities.append(city)
@@ -492,6 +498,7 @@ def build() -> None:
             "footprint": sorted(set(cells) | {cell}),
             **econ(pop, raw["employed"], raw["unemployment"], raw["jobs"], None, None, None),
             **eph_econ(eph["aglomerados"].get(aglo_of_dept.get(raw["geoid"], "")), eph["period"]),
+            **coy.city_fields([raw["geoid"]], dept_rows, dept_m),
         })
 
     cities.sort(key=lambda c: -c["population"])
@@ -545,16 +552,18 @@ def build() -> None:
             "label": label, "land": land, "energy": None,
             **vab_econ(vab, code, pop),
             **eph_econ(eph["provinces"].get(code), eph["period"]),
+            **coy.state_fields(code, emae, oede, prov_wages, wage_m),
         })
+    ECON_RANK_KEYS = ("pbg_pc", "pbg_growth", "ipcf_median", "act_2025", "act_ytd", "priv_jobs_yoy", "wage_priv")
     apply_ranks(states_out, [(y[0], lambda s, k=y[0]: s["yields"][k]) for y in YIELD_SPEC])
     # Economy ranks live apart from "ranks", whose keys the data contract fixes to the yields.
-    for key in ("pbg_pc", "pbg_growth", "ipcf_median"):
+    for key in ECON_RANK_KEYS:
         have = sorted((s for s in states_out if s[key] is not None), key=lambda s: -s[key])
         for n_, s in enumerate(have, 1):
             s.setdefault("econ_ranks", {})[key] = n_
     for s in states_out:
         s.setdefault("econ_ranks", {})
-        for key in ("pbg_pc", "pbg_growth", "ipcf_median"):
+        for key in ECON_RANK_KEYS:
             s["econ_ranks"].setdefault(key, None)
 
     # --- nation ----------------------------------------------------------------------------------------------------
@@ -573,6 +582,9 @@ def build() -> None:
                        nat_jobs, pbi["pesos"], nat_g, [2010, 2022])
     # Nation = sum of the 24 jurisdictions (the small "no distribuido" VAB is left out, so provinces average to it).
     nation_econ.update(vab_econ(vab, None, nat_pop))
+    nation_econ.update(coy.state_fields(None, emae, oede, prov_wages, wage_m))
+    # National average wage in the department file's month, so city panels compare like with like (pesos of the same month).
+    nation_econ["wage_priv_dept_month"] = round(oede["wages"]["AR"][dept_m]) if oede["wages"].get("AR", {}).get(dept_m) else None
     nation_econ.update(eph_econ({**eph["nation"], "aglomerados": ["31 aglomerados urbanos"]}, eph["period"]))
     yields_meta = [
         {"key": k, "icon": icon, "emoji": em, "label": lab, "color": col, "unit": unit, "industries": inds, "description": desc}
@@ -585,6 +597,9 @@ def build() -> None:
         "pbg_vintage": f"CEPAL–MECON, VAB provincial a precios de 2004 ({vab['years'][0]}–{vab['years'][-1]}; "
                        f"{', '.join(y for y, st in vab['status'].items() if st != 'definitivo')} preliminares)",
         "ipcf_vintage": load_interim_payload("indec_eph").get("vintage"),
+        "act_vintage": load_interim_payload("indec_emae").get("vintage") + "; pesos por rama: OEDE–SIPA",
+        "oede_vintage": load_interim_payload("oede_sipa").get("vintage"),
+        "wage_dept_period": coy.month_label(dept_m),
         "nation": nation_econ,
         "yields": yields_meta,
         "industries": INDUSTRY_LABELS,
@@ -658,6 +673,12 @@ def build() -> None:
     pbg_pc_l = [None] * n
     pbg_g_l = [None] * n
     ipcf_l = [None] * n
+    act25_l = [None] * n
+    actytd_l = [None] * n
+    wprov_l = [None] * n
+    wdept_l = [None] * n
+    jdept_l = [None] * n
+    pct = lambda v: round(v * 100, 2) if v is not None else None  # noqa: E731  percent: can be negative
     st_by_fips = {s["fips"]: s for s in states_out}
     by_g = {r["geoid"]: r for r in county_rows_raw}
     gth_by_fips = {s["fips"]: s["growth"] for s in states_out}
@@ -669,6 +690,16 @@ def build() -> None:
         pbg_pc_l[i] = st_.get("pbg_pc")
         pbg_g_l[i] = round(st_["pbg_growth"] * 100, 2) if st_.get("pbg_growth") is not None else None  # percent: can be negative
         ipcf_l[i] = st_.get("ipcf_median")
+        act25_l[i] = pct(st_.get("act_2025"))
+        actytd_l[i] = pct(st_.get("act_ytd"))
+        wprov_l[i] = st_.get("wage_priv")
+        if fips[o] == "02":
+            drow = dept_rows.get("02000") or {}
+        else:
+            drow = dept_rows.get(geoids[county[i]]) if county[i] >= 0 else None
+            drow = drow or {}
+        wdept_l[i] = drow.get("wage")
+        jdept_l[i] = pct(drow.get("jobs_yoy"))
         if county[i] < 0:
             continue
         raw = by_g[geoids[county[i]]]
@@ -714,8 +745,33 @@ def build() -> None:
              f"Mediana del ingreso per cápita familiar de las personas de los aglomerados urbanos de la provincia (INDEC, EPH {eph['period']}, "
              "pesos corrientes, ponderador PONDIH). No cubre zonas rurales. Es el mismo valor en toda la provincia.", RAMP_GOOD),
     ]
+    ytd_label = nation_econ["act_ytd_label"]
+    lenses += [
+        lens("act_2025", "recent", "Actividad 2025 (experimental)", "l-growth", "🏭", "% vs. 2024", "float", "linear", act25_l, "good", "indec_emae",
+             "Experimental. Crecimiento 2025 de la actividad nacional de cada rama (INDEC, EMAE) ponderado por el peso de esa rama en el empleo "
+             "privado registrado de la provincia en 2024 (OEDE–SIPA), como en el método del IIEP (UBA–CONICET). Solo refleja la mezcla de "
+             "sectores de cada provincia, no su desempeño propio; no incluye sector público ni empleo informal. No es un PBG oficial.", RAMP_GOOD),
+        lens("act_ytd", "recent", f"Actividad {ytd_label} (experimental)", "l-growth", "⚙️", "% vs. mismo período del año anterior", "float", "linear",
+             actytd_l, "good", "indec_emae",
+             f"Experimental. Igual que la capa de 2025, para {ytd_label} contra los mismos meses del año anterior, con los pesos del empleo "
+             "privado registrado de ese año anterior. Último dato del EMAE: " + coy.month_label(emae["last"]) + ".", RAMP_GOOD),
+        lens("wage_prov", "recent", "Salario formal privado por provincia", "l-income", "🧾", f"pesos / mes, {coy.month_label(wage_m)}", "ars", "linear",
+             wprov_l, "good", "oede_sipa",
+             f"Remuneración bruta promedio por todo concepto de los asalariados registrados del sector privado, {coy.month_label(wage_m)} "
+             "(OEDE en base a SIPA, pesos corrientes; se usa el último mes sin aguinaldo). Es el mismo valor en toda la provincia. "
+             "Buenos Aires combina partidos del GBA y resto de la provincia ponderados por empleo.", RAMP_GOOD),
+        lens("wage_dept", "recent", "Salario formal privado por departamento (experimental)", "l-income", "🏷️", f"pesos / mes, {coy.month_label(dept_m)}",
+             "ars", "log", wdept_l, "good", "oede_sipa",
+             f"Remuneración media de los asalariados registrados del sector privado por departamento, {coy.month_label(dept_m)} "
+             "(OEDE en base a SIPA, serie experimental que OEDE revisa en cada edición; los puestos se asignan al departamento del "
+             "empleador). CABA es un solo valor para toda la ciudad. Los departamentos sin dato no se publican.", RAMP_GOOD),
+        lens("jobs_dept", "recent", "Empleo privado registrado, var. interanual (experimental)", "l-growth", "👷", f"% {coy.month_label(dept_m)} vs. un año antes",
+             "float", "linear", jdept_l, "good", "oede_sipa",
+             f"Variación de los puestos asalariados registrados privados del departamento entre {coy.month_label(dept_m)} y el mismo mes del año "
+             "anterior (OEDE en base a SIPA, serie experimental). CABA es un solo valor para toda la ciudad.", RAMP_GOOD),
+    ]
     write_web("lenses.json", {
-        "vintage": "Censo 2022, IGN, Natural Earth, CEPAL–MECON (VAB provincial) e INDEC EPH",
+        "vintage": "Censo 2022, IGN, Natural Earth, CEPAL–MECON (VAB provincial), INDEC EPH y EMAE, OEDE–SIPA",
         "groups": [
             {"id": "people", "name": "Gente"},
             {"id": "work", "name": "Trabajo"},
@@ -723,6 +779,7 @@ def build() -> None:
             {"id": "services", "name": "Servicios"},
             {"id": "land", "name": "Tierra"},
             {"id": "economy", "name": "Economía", "icon": "g-prosperity"},
+            {"id": "recent", "name": "Coyuntura 2025–2026", "icon": "g-prosperity"},
         ],
         "lenses": lenses,
     })

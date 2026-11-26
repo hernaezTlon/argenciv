@@ -5,5 +5,9 @@ description = "A Civilization-style visualizer of Argentina, adapted from usaciv
 requires-python = ">=3.11"
 dependencies = []  # standard library only, on purpose
 
+[project.optional-dependencies]
+# Reads INDEC's EMAE .xls (newest months). Without it the pipeline uses the same series from apis.datos.gob.ar.
+xls = ["xlrd>=2"]
+
 [tool.uv]
 package = false

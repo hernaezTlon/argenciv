@@ -1,7 +1,7 @@
 import { css } from "../color.js";
 import { esc } from "../format.js";
 import { isCapital } from "../world.js";
-import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel, hidePanel, economy } from "./infoPanel.js";
+import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel, hidePanel, economy, recent } from "./infoPanel.js";
 
 /**
  * ctx: {w, nation, onClose, onPedia, onState(stateIndex)}
@@ -16,7 +16,7 @@ export function openCityPanel(city, ctx) {
   const states = (city.states || [])
     .map((abbr) => ({ abbr, i: w.raw.states.findIndex((s) => s.abbr === abbr) }))
     .map(({ abbr, i }) => (i >= 0 && ctx.onState
-      ? `<button class="chip" data-state="${i}" title="Open ${esc(w.raw.states[i].name)}">${esc(abbr)}</button>`
+      ? `<button class="chip" data-state="${i}" title="Abrir ${esc(w.raw.states[i].name)}">${esc(abbr)}</button>`
       : `<span class="chip">${esc(abbr)}</span>`))
     .join("");
 
@@ -26,17 +26,18 @@ export function openCityPanel(city, ctx) {
     kind: "city",
     stripe: col,
     title: city.name,
-    titleHtml: `${isCapital(city) ? `<span class="cap" title="National capital">★</span> ` : ""}${esc(city.name)}`,
+    titleHtml: `${isCapital(city) ? `<span class="cap" title="Capital del país">★</span> ` : ""}${esc(city.name)}`,
     sub: `${esc(city.full || "")}${states ? `<div class="chips">${states}</div>` : ""}`,
     headExtra: popLine(city, growth),
     sections: [
       { title: "Rendimientos", html: `<div class="yield-grid">${yieldGrid(nation, city.yields)}</div>` },
-      { title: "Ingreso", html: economy(city, n, null, 0, { pbg: false }) },
+      { title: "Ingreso", html: economy(city, n, null, 0, { pbg: false }) + recent(city, n) },
       { title: "Trabajo y vivienda", html: amenities(city, n) + gdpRow(city) },
       { title: "Dónde trabaja la gente", html: industries(city, nation) },
     ],
     foot: `Fuente: ${esc(nation.vintage)}${nation.gdp_vintage ? `. PBI: ${esc(nation.gdp_vintage)}` : ""}${
-      nation.ipcf_vintage ? `. Ingreso: ${esc(nation.ipcf_vintage)}, aglomerado urbano` : ""}.
+      nation.ipcf_vintage ? `. Ingreso: ${esc(nation.ipcf_vintage)}, aglomerado urbano` : ""}${
+      nation.oede_vintage ? `. Salarios y empleo: ${esc(nation.oede_vintage)}` : ""}.
       El ×N verde es la proporción de esa rama respecto del país.`,
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
