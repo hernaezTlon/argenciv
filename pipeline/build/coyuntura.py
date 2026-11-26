@@ -219,3 +219,43 @@ def fecha(iso: str) -> str:
     """'2026-11-01' → '1 de noviembre de 2026'."""
     y, m, d = map(int, iso.split("-"))
     return f"{d} de {MONTH_LONG[m - 1]} de {y}"
+
+
+# --- INDEC poverty and indigence by aglomerado ----------------------------------------------------------------
+
+def _pov_cell(c):
+    return {"v": round(c["persons"] / 100, 4), "cv": c.get("persons_cv"), "flag": c.get("persons_flag")} if c else None
+
+
+def poverty_city(pob, aglo):
+    """Poverty and indigence (share of persons) of the city's EPH aglomerado; None outside the 31 aglomerados."""
+    a = pob["aglomerados"].get(aglo or "")
+    if not a:
+        return {"pobreza": None, "indigencia": None, "pobreza_aglomerado": None, "pobreza_period": pob["period"]}
+    return {"pobreza": _pov_cell(a["pobreza"]), "indigencia": _pov_cell(a["indigencia"]),
+            "pobreza_aglomerado": a["name"], "pobreza_period": pob["period"]}
+
+
+def poverty_state(pob, code):
+    """The province's aglomerados (INDEC does not publish a provincial figure) and its EPH region."""
+    region = pob["region_of_province"].get(code)
+    reg = pob["regions"].get(region) or {}
+    return {
+        "pobreza_aglomerados": [
+            {"code": c, "name": a["name"], "pobreza": _pov_cell(a["pobreza"]), "indigencia": _pov_cell(a["indigencia"])}
+            for c, a in pob["aglomerados"].items() if a["province"] == code
+        ],
+        "pobreza_region": {"name": region, "pobreza": _pov_cell(reg.get("pobreza")), "indigencia": _pov_cell(reg.get("indigencia"))}
+        if region else None,
+        "pobreza_period": pob["period"],
+    }
+
+
+def poverty_nation(pob):
+    return {
+        "pobreza": _pov_cell(pob["total"]["pobreza"]), "indigencia": _pov_cell(pob["total"]["indigencia"]),
+        "pobreza_period": pob["period"],
+        "pobreza_regions": {k: {"pobreza": _pov_cell(v["pobreza"]), "indigencia": _pov_cell(v["indigencia"])}
+                            for k, v in pob["regions"].items()},
+        "pobreza_interior": {"pobreza": _pov_cell(pob["interior"]["pobreza"]), "indigencia": _pov_cell(pob["interior"]["indigencia"])},
+    }

@@ -16,7 +16,7 @@ from ..core.hexgrid import HexGrid
 from ..core.store import load_interim, load_interim_payload, write_web
 from . import coyuntura as coy
 
-REQUIRES = ["_world", "ign_boundaries", "indec_census", "ign_infra", "indec_pbi", "cepal_vab", "indec_eph", "indec_emae", "oede_sipa", "terceros"]
+REQUIRES = ["_world", "ign_boundaries", "indec_census", "ign_infra", "indec_pbi", "cepal_vab", "indec_eph", "indec_emae", "oede_sipa", "terceros", "indec_pobreza"]
 PRODUCES = ["cities.json", "states.json", "nation.json", "counties.json", "lenses.json"]
 
 HEX_AREA = 1.5 * math.sqrt(3) * 25.0 ** 2
@@ -311,6 +311,7 @@ def build() -> None:
     emae = load_interim("indec_emae")
     oede = load_interim("oede_sipa")
     terceros = load_interim("terceros")
+    pob = load_interim("indec_pobreza")
     prov_wages, wage_m = coy.province_wages(oede)
     dept_rows, dept_m = coy.department_rows(oede)
     # Department geoid → EPH aglomerado code (via the folded department name).
@@ -456,6 +457,7 @@ def build() -> None:
         }
         city.update(eph_econ(eph["aglomerados"].get("32"), eph["period"]))
         city.update(coy.city_fields(city["counties"], dept_rows, dept_m))
+        city.update(coy.poverty_city(pob, "32"))
         if cell not in city["footprint"]:
             city["footprint"] = sorted(set(city["footprint"]) | {cell})
         cities.append(city)
@@ -500,6 +502,7 @@ def build() -> None:
             **econ(pop, raw["employed"], raw["unemployment"], raw["jobs"], None, None, None),
             **eph_econ(eph["aglomerados"].get(aglo_of_dept.get(raw["geoid"], "")), eph["period"]),
             **coy.city_fields([raw["geoid"]], dept_rows, dept_m),
+            **coy.poverty_city(pob, aglo_of_dept.get(raw["geoid"])),
         })
 
     cities.sort(key=lambda c: -c["population"])
@@ -555,6 +558,7 @@ def build() -> None:
             **eph_econ(eph["provinces"].get(code), eph["period"]),
             **coy.state_fields(code, emae, oede, prov_wages, wage_m),
             "terceros": coy.terceros_state(terceros, code),
+            **coy.poverty_state(pob, code),
         })
     ECON_RANK_KEYS = ("pbg_pc", "pbg_growth", "ipcf_median", "act_2025", "act_ytd", "priv_jobs_yoy", "wage_priv")
     apply_ranks(states_out, [(y[0], lambda s, k=y[0]: s["yields"][k]) for y in YIELD_SPEC])
@@ -585,6 +589,7 @@ def build() -> None:
     # Nation = sum of the 24 jurisdictions (the small "no distribuido" VAB is left out, so provinces average to it).
     nation_econ.update(vab_econ(vab, None, nat_pop))
     nation_econ.update(coy.state_fields(None, emae, oede, prov_wages, wage_m))
+    nation_econ.update(coy.poverty_nation(pob))
     # National average wage in the department file's month, so city panels compare like with like (pesos of the same month).
     nation_econ["wage_priv_dept_month"] = round(oede["wages"]["AR"][dept_m]) if oede["wages"].get("AR", {}).get(dept_m) else None
     nation_econ.update(eph_econ({**eph["nation"], "aglomerados": ["31 aglomerados urbanos"]}, eph["period"]))
@@ -601,6 +606,7 @@ def build() -> None:
         "ipcf_vintage": load_interim_payload("indec_eph").get("vintage"),
         "act_vintage": load_interim_payload("indec_emae").get("vintage") + "; pesos por rama: OEDE–SIPA",
         "oede_vintage": load_interim_payload("oede_sipa").get("vintage"),
+        "pobreza_vintage": load_interim_payload("indec_pobreza").get("vintage"),
         "wage_dept_period": coy.month_label(dept_m),
         "terceros_notice": terceros["notice"],
         "terceros_compiled": terceros["compiled"],
@@ -683,6 +689,8 @@ def build() -> None:
     wprov_l = [None] * n
     wdept_l = [None] * n
     jdept_l = [None] * n
+    pob_l = [None] * n
+    ind_l = [None] * n
     pct = lambda v: round(v * 100, 2) if v is not None else None  # noqa: E731  percent: can be negative
     st_by_fips = {s["fips"]: s for s in states_out}
     by_g = {r["geoid"]: r for r in county_rows_raw}
@@ -705,6 +713,11 @@ def build() -> None:
             drow = drow or {}
         wdept_l[i] = drow.get("wage")
         jdept_l[i] = pct(drow.get("jobs_yoy"))
+        ag = "32" if fips[o] == "02" else (aglo_of_dept.get(geoids[county[i]]) if county[i] >= 0 else None)
+        pa = pob["aglomerados"].get(ag or "")
+        if pa:
+            pob_l[i] = round(pa["pobreza"]["persons"] / 100, 4)
+            ind_l[i] = round(pa["indigencia"]["persons"] / 100, 4) if pa.get("indigencia") else None
         if county[i] < 0:
             continue
         raw = by_g[geoids[county[i]]]
@@ -751,6 +764,17 @@ def build() -> None:
              "pesos corrientes, ponderador PONDIH). No cubre zonas rurales. Es el mismo valor en toda la provincia.", RAMP_GOOD),
     ]
     ytd_label = nation_econ["act_ytd_label"]
+    pp = pob["period"]
+    lenses += [
+        lens("pobreza", "economy", "Pobreza", "l-poverty", "🏚️", f"% de personas, {pp}", "pct", "linear", pob_l, "bad", "indec_pobreza",
+             f"Porcentaje de personas por debajo de la línea de pobreza en el aglomerado urbano de la EPH (INDEC, {pp}). Solo los departamentos "
+             f"de los 31 aglomerados tienen dato; el resto, sin dato. Total de los 31 aglomerados: {pob['total']['pobreza']['persons']:.1f}%. "
+             "INDEC advierte que los valores con coeficiente de variación de 16% a 25% deben tomarse con cuidado y por encima de 25% no son confiables.", RAMP),
+        lens("indigencia", "economy", "Indigencia", "l-poverty", "🥣", f"% de personas, {pp}", "pct", "linear", ind_l, "bad", "indec_pobreza",
+             f"Porcentaje de personas por debajo de la línea de indigencia en el aglomerado urbano de la EPH (INDEC, {pp}). Solo los 31 "
+             f"aglomerados; el resto, sin dato. Total: {pob['total']['indigencia']['persons']:.1f}%. Muchos aglomerados tienen coeficientes de "
+             "variación altos (ver el panel).", RAMP),
+    ]
     lenses += [
         lens("act_2025", "recent", "Actividad 2025 (experimental)", "l-growth", "🏭", "% vs. 2024", "float", "linear", act25_l, "good", "indec_emae",
              "Experimental. Crecimiento 2025 de la actividad nacional de cada rama (INDEC, EMAE) ponderado por el peso de esa rama en el empleo "

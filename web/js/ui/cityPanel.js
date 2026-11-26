@@ -1,7 +1,7 @@
 import { css } from "../color.js";
 import { esc } from "../format.js";
 import { isCapital } from "../world.js";
-import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel, hidePanel, economy, recent } from "./infoPanel.js";
+import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel, hidePanel, economy, recent, poverty } from "./infoPanel.js";
 
 /**
  * ctx: {w, nation, onClose, onPedia, onState(stateIndex)}
@@ -32,12 +32,14 @@ export function openCityPanel(city, ctx) {
     sections: [
       { title: "Rendimientos", html: `<div class="yield-grid">${yieldGrid(nation, city.yields)}</div>` },
       { title: "Ingreso", html: economy(city, n, null, 0, { pbg: false }) + recent(city, n) },
+      "pobreza" in city && { title: "Pobreza e indigencia (INDEC)", html: poverty(city, n) },
       { title: "Trabajo y vivienda", html: amenities(city, n) + gdpRow(city) },
       { title: "Dónde trabaja la gente", html: industries(city, nation) },
     ],
     foot: `Fuente: ${esc(nation.vintage)}${nation.gdp_vintage ? `. PBI: ${esc(nation.gdp_vintage)}` : ""}${
       nation.ipcf_vintage ? `. Ingreso: ${esc(nation.ipcf_vintage)}, aglomerado urbano` : ""}${
-      nation.oede_vintage ? `. Salarios y empleo: ${esc(nation.oede_vintage)}` : ""}.
+      nation.oede_vintage ? `. Salarios y empleo: ${esc(nation.oede_vintage)}` : ""}${
+      nation.pobreza_vintage ? `. Pobreza: ${esc(nation.pobreza_vintage)}` : ""}.
       El ×N verde es la proporción de esa rama respecto del país.`,
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,

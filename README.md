@@ -32,7 +32,7 @@ What changed:
 
 ## Run it
 
-You need Python 3.11+. [uv](https://docs.astral.sh/uv/) is optional. The pipeline uses only the standard library; installing `xlrd` (`pip install xlrd`) lets it read INDEC's EMAE workbook, which is about two months newer than the API copy it falls back to.
+You need Python 3.11+. [uv](https://docs.astral.sh/uv/) is optional. The pipeline uses only the standard library; installing `xlrd` (`pip install xlrd`) lets it read INDEC's EMAE workbook, which is about two months newer than the API copy it falls back to, and INDEC's poverty tables (`indec_pobreza`), which are published only as .xls and need it.
 
 ```bash
 python3 -m pipeline serve --port 8947

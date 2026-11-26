@@ -1,7 +1,7 @@
 import { css } from "../color.js";
 import { esc, popShort } from "../format.js";
 import { isCapital } from "../world.js";
-import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel, economy, recent, terceros } from "./infoPanel.js";
+import { yieldGrid, amenities, industries, gdpRow, popLine, growthSpan, showPanel, economy, recent, terceros, poverty } from "./infoPanel.js";
 
 /**
  * Opens the panel for state `idx` (index into world.json states / states.json).
@@ -42,6 +42,7 @@ export function openStatePanel(idx, ctx) {
       st.yields && { title: "Rendimientos · puesto entre provincias", html: `<div class="yield-grid">${yieldGrid(nation, st.yields, st.ranks, count)}</div>` },
       hasEcon && { title: "Economía", html: economy(st, n, st.econ_ranks, count) },
       hasEcon && "act_2025" in st && { title: "Coyuntura 2025–2026", html: recent(st, n, st.econ_ranks, count) },
+      "pobreza_aglomerados" in st && { title: "Pobreza e indigencia (INDEC)", html: poverty(st, n) },
       st.terceros && { title: "Estimaciones y proyecciones privadas", html: terceros(st, nation) },
       hasEcon && { title: "Trabajo y vivienda", html: amenities(st, n) + gdpRow(st) },
       st.jobs && { title: "Principales ramas · dónde trabaja la gente", html: industries(st, nation, 8) },
@@ -50,7 +51,7 @@ export function openStatePanel(idx, ctx) {
     ],
     foot: `Fuente: ${esc(nation.vintage)}${nation.gdp_vintage ? `; PBI: ${esc(nation.gdp_vintage)}` : ""}${
       nation.pbg_vintage ? `; PBG: ${esc(nation.pbg_vintage)}` : ""}${nation.ipcf_vintage ? `; ingreso: ${esc(nation.ipcf_vintage)}` : ""}${
-      nation.act_vintage ? `; actividad (experimental): ${esc(nation.act_vintage)}` : ""}${nation.oede_vintage ? `; empleo y salarios: ${esc(nation.oede_vintage)}` : ""}. Puestos entre las ${count} jurisdicciones (1 = más alto).`,
+      nation.act_vintage ? `; actividad (experimental): ${esc(nation.act_vintage)}` : ""}${nation.oede_vintage ? `; empleo y salarios: ${esc(nation.oede_vintage)}` : ""}${nation.pobreza_vintage ? `; pobreza: ${esc(nation.pobreza_vintage)}` : ""}. Puestos entre las ${count} jurisdicciones (1 = más alto).`,
     onClose: ctx.onClose,
     onPedia: ctx.onPedia,
     wire(panel) {

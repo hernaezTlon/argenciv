@@ -263,3 +263,34 @@ export function installSheetSwipe(onClose) {
   panel.addEventListener("pointerup", end);
   panel.addEventListener("pointercancel", end);
 }
+
+// INDEC poverty and indigence (share of persons, EPH aglomerados). o: city or state; n: nation totals.
+const pp1 = (c) => (c?.v == null ? NA : `${(c.v * 100).toLocaleString("es-AR", { maximumFractionDigits: 1, minimumFractionDigits: 1 })}%`);
+const cvTag = (c) => (c?.flag ? ` <span class="muted" title="Coeficiente de variación ${String(c.cv).replace(".", ",")}%. INDEC: de 16% a 25%, tomar con cuidado; más de 25%, no confiable.">(CV ${String(c.cv).replace(".", ",")}%: ${esc(c.flag)})</span>` : "");
+const povRow = (label, emoji, c, nat) =>
+  `<div class="stat-row"><span class="sl">${icon("l-poverty", emoji, { size: 14 })}${esc(label)}</span><span><b>${pp1(c)}</b>${cvTag(c)}${
+    nat ? `<span class="cmp">país ${pp1(nat)}</span>` : ""}</span></div>`;
+const small = (t) => `<p class="muted" style="margin:2px 0 6px 20px;font-size:11px">${t}</p>`;
+
+export function poverty(o, n) {
+  if (!n?.pobreza) return "";
+  const per = esc(n.pobreza_period || "");
+  const rows = [];
+  if (Array.isArray(o.pobreza_aglomerados)) {
+    if (!o.pobreza_aglomerados.length) {
+      rows.push(povRow("Pobreza", "🏚️", null, n.pobreza), small("Sin dato: la EPH no tiene aglomerados en esta provincia."));
+    }
+    for (const a of o.pobreza_aglomerados) {
+      rows.push(povRow(`Pobreza · ${a.name}`, "🏚️", a.pobreza, n.pobreza), povRow(`Indigencia · ${a.name}`, "🥣", a.indigencia, n.indigencia));
+    }
+    const r = o.pobreza_region;
+    if (r) rows.push(povRow(`Pobreza · región ${r.name}`, "🗺️", r.pobreza, null) + povRow(`Indigencia · región ${r.name}`, "🗺️", r.indigencia, null));
+    const regs = Object.entries(n.pobreza_regions || {}).map(([k, v]) => `${esc(k)} ${pp1(v.pobreza)} / ${pp1(v.indigencia)}`).join(" · ");
+    rows.push(small(`Total 31 aglomerados: pobreza ${pp1(n.pobreza)}, indigencia ${pp1(n.indigencia)}. Regiones (pobreza / indigencia): ${regs}.`));
+  } else {
+    rows.push(povRow("Pobreza", "🏚️", o.pobreza, n.pobreza), povRow("Indigencia", "🥣", o.indigencia, n.indigencia));
+    rows.push(small(o.pobreza_aglomerado ? `Aglomerado ${esc(o.pobreza_aglomerado)}.` : "Sin dato: la ciudad no está en ninguno de los 31 aglomerados de la EPH."));
+  }
+  rows.push(small(`Porcentaje de personas bajo la línea de pobreza e indigencia, INDEC, EPH, ${per}. Solo población urbana; INDEC no publica un dato por provincia. «País» es el total de los 31 aglomerados.`));
+  return rows.join("");
+}
