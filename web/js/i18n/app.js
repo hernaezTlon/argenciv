@@ -79,7 +79,7 @@ export default {
   "pedia.about_controls": ["Controles", "Controls"],
   "pedia.about_p4": ["Arrastrar o flechas / WASD para mover · rueda, +/– o doble clic para zoom · clic en una ciudad o en tierra (departamento, partido o comuna) · / o ⌘K para buscar · L para las lentes · R para los recursos · ? para los atajos · Esc para cerrar.", "Drag or arrows / WASD to move · wheel, +/– or double-click to zoom · click a city or land (department, partido or comuna) · / or ⌘K to search · L for lenses · R for resources · ? for shortcuts · Esc to close."],
   "pedia.about_p5": ["La barra de direcciones guarda la vista y el idioma. <i>Compartir</i> copia el enlace o baja una imagen. ES | EN cambia el idioma de toda la página.", "The address bar keeps the view and the language. <i>Share</i> copies the link or downloads an image. ES | EN switches the whole page's language."],
-  "pedia.about_p6": ["El código adapta <a href=\"https://karpathy.ai/usaciv/\">usaciv</a> de Andrej Karpathy (MIT).", "The code adapts Andrej Karpathy's <a href=\"https://karpathy.ai/usaciv/\">usaciv</a> (MIT)."],
+  "pedia.about_p6": ["El código adapta <a href=\"https://karpathy.ai/usaciv/\">usaciv</a> de Andrej Karpathy (MIT). El modo Gobernar está inspirado, bajo licencia MIT, en <a href=\"https://mathieuastruc.com/civgame/\">Worldstate</a> de Mathieu Astruc y en usaciv; el código de Gobernar se escribió para Argenciv.", "The code adapts Andrej Karpathy's <a href=\"https://karpathy.ai/usaciv/\">usaciv</a> (MIT). The Govern mode is inspired, under the MIT licence, by Mathieu Astruc's <a href=\"https://mathieuastruc.com/civgame/\">Worldstate</a> and by usaciv; the Govern code was written for Argenciv."],
   "pedia.yields_p1": ["Los rendimientos del Civilization llevados a medidas reales. Los que se basan en empleo cuentan a los <i>habitantes</i> ocupados en una rama (donde viven, no donde trabajan). <b>El oro es el PBI</b>: solo hay total nacional.", "Civilization's yields mapped onto real measures. Job-based yields count <i>residents</i> employed in an industry (where they live, not where they work). <b>Gold is GDP</b>: there is only a national total."],
   "pedia.yields_work": ["Trabajo y vivienda", "Work and housing"],
   "pedia.yields_p2": ["Desocupación = desocupados ÷ población activa (Censo 2022). La vivienda usa precios de oferta de Zonaprop: ver la página «Ingresos, pobreza y vivienda».", "Unemployment = unemployed ÷ labour force (2022 Census). Housing uses Zonaprop asking prices: see the “Income, poverty and housing” page."],
@@ -199,6 +199,14 @@ export default {
     "El ingreso y la pobreza de la EPH se publican por aglomerado urbano, no por partido: el panel lo aclara. Donde no hay serie se lee «sin dato».",
     "EPH income and poverty are published by urban aglomerado, not by partido: the panel says so. Where there is no series, it reads “no data”.",
   ],
+  "help.about_p4": [
+    "Gobernar es un modo de juego año a año (2025–2050), sin ejércitos ni conquista. Las cifras de apertura son oficiales; las proyecciones, las obras y los puntos de gestión son contenido de juego.",
+    "Govern is a year-by-year game mode (2025–2050), with no armies and no conquest. Opening figures are official; projections, works and management points are game content.",
+  ],
+  "help.gov": ["Gobernar", "Govern"],
+  "help.gov_open": ["Gobernar (barra superior)", "Govern (top bar)"],
+  "help.gov_end": ["Cerrar el año, en el modo Gobernar", "End the year, in Govern mode"],
+  "help.gov_esc": ["Salir de Gobernar y volver a Explorar", "Leave Govern and return to Explore"],
   "help.open_intro": ["Volver a la introducción", "Show the introduction again"],
 
   "intro.title": ["Qué es esto", "What this is"],
@@ -220,8 +228,8 @@ export default {
     "EPH income and poverty are published by urban aglomerado, not by partido: the panel says so. Where there is no series it reads “no data”; no figure is invented.",
   ],
   "intro.p4": [
-    "Más adelante va a haber un modo juego, año a año. Esta versión es el visualizador.",
-    "A year-by-year game mode will come later. This version is the visualizer.",
+    "Gobernar es el modo juego, de 2025 a 2050, un año por turno, sin ejércitos. El tablero abre con cifras oficiales; lo que cambia después es una proyección de juego, y donde no hay serie se lee «sin dato».",
+    "Govern is the game mode, from 2025 to 2050, one year per turn, with no armies. The board opens with official figures; what changes afterwards is a game projection, and where there is no series it reads “no data”.",
   ],
   "intro.ok": ["Entendido, ver el mapa", "Got it, show the map"],
   "intro.help": ["Ver los controles", "See the controls"],
@@ -230,8 +238,8 @@ export default {
   "pick.sub": ["{n} lugares", "{n} places"],
 
   "help.foot": [
-    "Cada número sale de un dato público: el <b>Almanaque</b> lista las fuentes. El enlace de la barra de direcciones reabre esta vista. Código: adaptación MIT de <a href=\"https://karpathy.ai/usaciv/usaciv-source.zip\">usaciv</a> (Andrej Karpathy). Cómo correrlo está en el README.",
-    "Every number comes from public data: the <b>Almanac</b> lists the sources. The link in the address bar reopens this view. Code: an MIT adaptation of <a href=\"https://karpathy.ai/usaciv/usaciv-source.zip\">usaciv</a> (Andrej Karpathy). How to run it is in the README.",
+    "Cada número sale de un dato público: el <b>Almanaque</b> lista las fuentes. El enlace de la barra de direcciones reabre esta vista. Código: adaptación MIT de <a href=\"https://karpathy.ai/usaciv/usaciv-source.zip\">usaciv</a> (Andrej Karpathy). El modo Gobernar está inspirado, bajo licencia MIT, en <a href=\"https://mathieuastruc.com/civgame/\">Worldstate</a> de Mathieu Astruc y en usaciv; el código de Gobernar se escribió para Argenciv. Cómo correrlo está en el README.",
+    "Every number comes from public data: the <b>Almanac</b> lists the sources. The link in the address bar reopens this view. Code: an MIT adaptation of <a href=\"https://karpathy.ai/usaciv/usaciv-source.zip\">usaciv</a> (Andrej Karpathy). The Govern mode is inspired, under the MIT licence, by Mathieu Astruc's <a href=\"https://mathieuastruc.com/civgame/\">Worldstate</a> and by usaciv; the Govern code was written for Argenciv. How to run it is in the README.",
   ],
 
   "share.title": ["Compartir esta vista", "Share this view"],

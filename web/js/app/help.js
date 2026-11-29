@@ -27,6 +27,11 @@ const ROWS = () => [
     [["?"], "help.this"],
     [["Esc"], "help.esc"], // i18n-ignore
   ]],
+  ["help.gov", [
+    [["help.gov_open"], "gov.btn_tip"],
+    [["Enter"], "help.gov_end"], // i18n-ignore
+    [["Esc"], "help.gov_esc"], // i18n-ignore
+  ]],
 ];
 
 export function initHelp(opts = {}) {
@@ -42,6 +47,7 @@ export function initHelp(opts = {}) {
       <p>${t("help.about_p1")}</p>
       <p>${t("help.about_p2")}</p>
       <p>${t("help.about_p3")}</p>
+      <p>${t("help.about_p4")}</p>
       <button type="button" class="btn" data-intro>${t("help.open_intro")}</button>
     </section>
     <div class="help-cols">${ROWS().map(([title, rows]) => `

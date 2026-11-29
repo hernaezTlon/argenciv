@@ -1,5 +1,5 @@
 // First-visit card: what Argenciv is and how to read the map. Stored in localStorage so it only
-// auto-opens once; help can open it again. No game rules yet (the yearly mode is a later phase).
+// auto-opens once; help can open it again. Gobernar is the yearly game mode; this card stays a short map intro.
 import { icon } from "../ui/icon.js";
 import { t } from "../i18n.js";
 
