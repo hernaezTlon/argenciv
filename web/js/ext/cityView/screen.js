@@ -53,7 +53,7 @@ function header(m) {
     <div class="cv-headline">
       <div class="cv-big"><span class="lbl">${icon("pop", "👥", { size: 13 })} ${esc(t("fld.population"))}</span><b>${int(c.population)}</b>${growthSpan(c, n)}</div>
       <div class="cv-big"><span class="lbl">${icon("l-income", "💵", { size: 13 })} ${esc(t("fld.ipcf_median"))}</span><b>${c.ipcf_median == null ? na() : esc(money(c.ipcf_median))}</b>
-        <span class="cv-sub">${esc(t("adv.per_month"))}</span></div>
+        <span class="cv-sub">${esc(t("adv.per_month"))}${c.ipcf_aglomerados?.length ? " · " + t("panel.aglo_head", { a: c.ipcf_aglomerados.join(", ") }) : ""}</span></div>
     </div>
     ${rank != null ? `<div class="cv-ranks"><div class="cv-rank ${rank <= 10 ? "gold" : rank <= 50 ? "silver" : "bronze"}" title="${esc(t("cv.rank_tip", { r: rank, n: m.N }))}">
       <span class="cv-medal">#${rank}</span><span class="cv-rank-l">${esc(t("fld.population"))}</span></div></div>` : ""}
@@ -77,8 +77,8 @@ function summary(m) {
     : t("cv.tiles_one", { km: popShort(m.hexArea) });
   return sec("summary", "y-gold", "💰", t("cv.tab.summary"), `
     <div class="yield-grid">${yieldGrid(nation, c.yields)}</div>
-    <h4 class="cv-h4">${esc(t("panel.s_income"))}</h4>${economy(c, n, null, 0, { pbg: false })}${recent(c, n)}
-    ${"pobreza" in c ? `<h4 class="cv-h4">${esc(t("panel.s_poverty"))}</h4>${poverty(c, n)}` : ""}
+    <h4 class="cv-h4">${esc(t("panel.s_income"))}</h4>${economy(c, n, null, 0, { pbg: false, place: c.name })}${recent(c, n)}
+    ${"pobreza" in c ? `<h4 class="cv-h4">${esc(t("panel.s_poverty"))}</h4>${poverty(c, n, { place: c.name })}` : ""}
     <h4 class="cv-h4">${esc(t("panel.s_housing"))}</h4>${work(c, n)}${housing(c, nation)}
     <div class="cv-legend-tiles">${tileLegend(m)}<p>${esc(tilesNote)}</p></div>`);
 }

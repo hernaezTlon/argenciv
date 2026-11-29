@@ -38,8 +38,8 @@ export function openCityPanel(city, ctx) {
     headExtra: popLine(city, growth),
     sections: [
       { title: t("panel.s_yields"), html: `<div class="yield-grid">${yieldGrid(nation, city.yields)}</div>` },
-      { title: t("panel.s_income"), html: economy(city, n, null, 0, { pbg: false }) + recent(city, n) },
-      "pobreza" in city && { title: t("panel.s_poverty"), html: poverty(city, n) },
+      { title: t("panel.s_income"), html: economy(city, n, null, 0, { pbg: false, place: city.name }) + recent(city, n) },
+      "pobreza" in city && { title: t("panel.s_poverty"), html: poverty(city, n, { place: city.name }) },
       { title: t("panel.s_housing"), html: work(city, n) + housing(city, nation) + gdpRow(city) },
       { title: t("panel.s_industries"), html: industries(city, nation) },
     ],

@@ -69,6 +69,38 @@ export default {
   "panel.src_poverty": ["pobreza", "poverty"],
   "panel.src_housing": ["vivienda", "housing"],
 
+
+  "panel.aglo_head": ["Cifras del aglomerado {a}", "Figures for the {a} aglomerado"],
+  "panel.aglo_not_local": [
+    "El ingreso no es de {place}: la EPH lo publica para el aglomerado {a}, no para este distrito.",
+    "Income is not for {place}: the EPH publishes it for the {a} aglomerado, not for this district.",
+  ],
+  "pov.aglo_not_local": [
+    "La pobreza no es de {place}: la EPH la publica para el aglomerado {a}, no para este distrito.",
+    "Poverty is not for {place}: the EPH publishes it for the {a} aglomerado, not for this district.",
+  ],
+
+  "county.comuna": ["Comuna", "Comuna"],
+  "county.partido": ["Partido", "Partido"],
+  "county.departamento": ["Departamento", "Department"],
+  "county.bachelors": ["Con título universitario", "With a university degree"],
+  "county.elders": ["65 años o más", "Aged 65 or over"],
+  "county.agriculture": ["Ocupados en el agro", "Employed in agriculture"],
+  "county.density": ["Densidad", "Density"],
+  "county.per_km2": ["{v} hab/km²", "{v} people/km²"],
+  "county.income": ["Ingreso", "Income"],
+  "county.no_eph": [
+    "Sin dato: la EPH no publica ingreso ni pobreza para este distrito (solo para aglomerados urbanos).",
+    "No data: the EPH does not publish income or poverty for this district (only for urban aglomerados).",
+  ],
+  "county.in_city": ["Aglomerado: {c}", "Aglomerado: {c}"],
+  "county.pop_line": ["{p} habitantes", "{p} residents"],
+  "county.s_census": ["Censo 2022", "2022 Census"],
+  "county.census_note": [
+    "Población, desocupación y composición: Censo Nacional 2022 (INDEC), para este distrito.",
+    "Population, unemployment and composition: 2022 National Census (INDEC), for this district.",
+  ],
+
   "house.m2": ["Departamentos, precio por m²", "Flats, price per m²"],
   "house.per_m2": ["{v}/m²", "{v}/m²"],
   "house.m2_long": ["Precio de oferta (lo que piden los avisos, no el de cierre) de departamentos usados, en dólares por metro cuadrado (Zonaprop, Index).", "Asking price (what listings ask, not the closing price) of flats, in US dollars per square metre (Zonaprop Index)."],

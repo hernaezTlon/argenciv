@@ -115,7 +115,7 @@ export function industries(o, nation, limit = 0) {
 
 // Economy rows: provincial VAB per person and real growth (CEPAL–MECON) and EPH income. `rk` (optional) is
 // econ_ranks of a province; `of` the number of provinces.
-export function economy(o, n, rk = null, of = 24, { pbg = true } = {}) {
+export function economy(o, n, rk = null, of = 24, { pbg = true, place = null } = {}) {
   const rows = [];
   if (pbg) {
     const yr = o.pbg_pc_year || n.pbg_pc_year;
@@ -131,9 +131,13 @@ export function economy(o, n, rk = null, of = 24, { pbg = true } = {}) {
         n.pbg_growth != null && o !== n ? `<span class="cmp">${esc(t("panel.country"))} ${signed(n.pbg_growth)}</span>` : ""}${rankNote(rk, "pbg_growth", of)}</span></div>`);
   }
   const per = loc(o, "ipcf_period") || loc(n, "ipcf_period");
+  // A city or district takes the EPH figure of the whole aglomerado it sits in: say so in the row itself.
+  const aglo = place && o.ipcf_aglomerados?.length ? o.ipcf_aglomerados.join(", ") : null;
+  if (aglo) rows.push(`<p class="aglo-head">${esc(t("panel.aglo_head", { a: aglo }))}</p>`);
   rows.push(withExtra(statRow("l-income", "💵", t("panel.ipcf", { p: per }), o.ipcf_median, n.ipcf_median, perMonth, true, t("panel.ipcf_tip")),
     rankNote(rk, "ipcf_median", of)));
   rows.push(statRow("l-income", "🏘️", t("panel.itf", { p: per }), o.itf_median, n.itf_median, perMonth, true, t("panel.itf_tip")));
+  if (aglo) rows.push(small(esc(t("panel.aglo_not_local", { place, a: aglo }))));
   if (o !== n) {
     if (o.ipcf_aglomerados?.length) {
       rows.push(small(esc(t("panel.eph_note", { a: o.ipcf_aglomerados.join(", "), n: o.ipcf_sample ? num(o.ipcf_sample) : "–", h: o.itf_sample ? num(o.itf_sample) : "–" }))));
@@ -228,13 +232,14 @@ export const popLine = (o, extra = "") =>
 export function showPanel(spec) {
   const panel = panelEl();
   panel.dataset.kind = spec.kind;
-  panel.setAttribute("aria-label", `${t(spec.kind === "state" ? "panel.province" : "panel.city")}: ${spec.title}`);
+  const kindLabel = spec.kindLabel || t(spec.kind === "state" ? "panel.province" : "panel.city");
+  panel.setAttribute("aria-label", `${kindLabel}: ${spec.title}`);
   panel.innerHTML = `
     <div class="sheet-grip" aria-hidden="true"></div>
     <div class="cp-head">
       <div class="stripe" style="background:${spec.stripe}"></div>
       <button class="icon-btn cp-close" aria-label="${esc(t("panel.close_aria"))}" title="${esc(t("panel.close_title"))}">${icon("close", "✕", { size: 13 })}</button>
-      <div class="cp-kind">${esc(t(spec.kind === "state" ? "panel.province" : "panel.city"))}</div>
+      <div class="cp-kind">${esc(kindLabel)}</div>
       <h2 class="cp-name">${spec.titleHtml ?? esc(spec.title)}</h2>
       ${spec.sub ? `<div class="cp-full">${spec.sub}</div>` : ""}
       ${spec.headExtra || ""}
@@ -303,7 +308,7 @@ export const povValue = (c, nat) => `<b${c?.v == null ? ' class="na"' : ""}>${pp
 const povRow = (label, emoji, c, nat) =>
   `<div class="stat-row"><span class="sl">${icon("l-poverty", emoji, { size: 14 })}${esc(label)}</span><span>${povValue(c, nat)}</span></div>`;
 
-export function poverty(o, n) {
+export function poverty(o, n, { place = null } = {}) {
   if (!n?.pobreza) return "";
   const per = loc(n, "pobreza_period");
   const rows = [];
@@ -317,8 +322,10 @@ export function poverty(o, n) {
     const r = o.pobreza_region;
     if (r) rows.push(povRow(t("pov.region_poverty", { r: region(r.name) }), "🗺️", r.pobreza, null) + povRow(t("pov.region_indigence", { r: region(r.name) }), "🗺️", r.indigencia, null));
   } else {
+    const a = o.pobreza_aglomerado;
+    if (a && place) rows.push(`<p class="aglo-head">${esc(t("panel.aglo_head", { a }))}</p>`);
     rows.push(povRow(t("pov.poverty"), "🏚️", o.pobreza, n.pobreza), povRow(t("pov.indigence"), "🥣", o.indigencia, n.indigencia));
-    rows.push(small(esc(o.pobreza_aglomerado ? t("pov.aglo", { a: o.pobreza_aglomerado }) : t("pov.no_aglo_city"))));
+    rows.push(small(esc(a ? (place ? t("pov.aglo_not_local", { place, a }) : t("pov.aglo", { a })) : t("pov.no_aglo_city"))));
   }
   rows.push(small(esc(t("pov.note", { p: per }))));
   return rows.join("");

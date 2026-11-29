@@ -7,6 +7,9 @@ import { showCellTooltip, showCityTooltip, showHtmlTooltip, hideTooltip } from "
 import { initLensDock, formatLensValue, lensValueAt } from "./ui/lenses.js";
 import { openCityPanel, closeCityPanel } from "./ui/cityPanel.js";
 import { openStatePanel } from "./ui/statePanel.js";
+import { openCountyPanel, countyRecord, countyKind } from "./ui/countyPanel.js";
+import { openPlacePicker, closePlacePicker, placePickerOpen } from "./ui/placePicker.js";
+import { initIntro } from "./app/intro.js";
 import { installSheetSwipe } from "./ui/infoPanel.js";
 import { initPedia } from "./ui/pedia.js";
 import { initYieldReports } from "./ui/yieldReport.js";
@@ -75,7 +78,7 @@ async function main() {
   const lensFile = lenses && Array.isArray(lenses.lenses) ? lenses : { vintage: "", groups: [], lenses: [] };
   const w = prepareWorld(world, cities, { resources });
   const state = {
-    cities, lens: null, band: null, hoverCell: -1, selectedCity: null, selectedState: null, showResources: !!w.resources,
+    cities, lens: null, band: null, hoverCell: -1, selectedCity: null, selectedState: null, selectedCounty: null, showResources: !!w.resources,
     highlight: null, // {cells?, cities?, states?, resources?, dimOthers?, color?} (render/overlays.js)
     resourceFilter: null, // {types?: Set<typeId>, minValue?: number}
   };
@@ -115,7 +118,9 @@ async function main() {
     url.schedule();
   });
   const pedia = initPedia({ world, nation, lenses: lensFile, sources: sources || [], w, resources, states });
-  const help = initHelp();
+  let intro;
+  const help = initHelp({ onIntro: () => intro?.open() });
+  intro = initIntro({ onHelp: () => help.open() });
 
   // --- static layer cache ----------------------------------------------------------------------------------------
   // Tiles, glyphs, rivers, borders, labels and resources are rendered into an offscreen canvas covering the view
@@ -554,11 +559,12 @@ async function main() {
     const parts = [t("a11y.map"), state.lens ? t("a11y.lens", { name: state.lens.name }) : t("a11y.terrain")];
     if (state.selectedCity) parts.push(t("a11y.selected", { name: state.selectedCity.name }));
     else if (state.selectedState != null) parts.push(t("a11y.selected", { name: stateName(state.selectedState) }));
+    else if (state.selectedCounty != null) parts.push(t("a11y.selected", { name: countyRec(state.selectedCounty)?.name || "" }));
     canvas.setAttribute("aria-label", parts.join(", "));
   }
 
   const panelCtx = () => ({
-    w, nation, states, cities,
+    w, nation, states, cities, cityById,
     onClose: () => clearSelection(),
     onPedia: () => pedia.open("yields"),
     onState: (idx) => selectState(idx, { fly: true }),
@@ -567,8 +573,10 @@ async function main() {
 
   function selectCity(city, { fly = true } = {}) {
     if (!city) return clearSelection();
+    closePlacePicker();
     state.selectedCity = city;
     state.selectedState = null;
+    state.selectedCounty = null;
     app.panels.city(city, panelCtx());
     if (fly && city.cell != null) focusCity(city);
     announce(`${t("a11y.selected", { name: city.name })}. ${city.full || ""}`);
@@ -577,18 +585,66 @@ async function main() {
 
   function selectState(idx, { fly = false } = {}) {
     if (idx == null || !w.raw.states[idx]) return clearSelection();
+    closePlacePicker();
     state.selectedCity = null;
     state.selectedState = idx;
+    state.selectedCounty = null;
     app.panels.state(idx, panelCtx());
     if (fly) focusState(idx);
     announce(`${t("a11y.selected", { name: stateName(idx) })}.`);
     afterSelect();
   }
 
-  function clearSelection() {
-    const had = state.selectedCity || state.selectedState != null;
+  // --- districts (departamentos, partidos, comunas) -------------------------------------------------------------
+  // counties.json loads right after the first frame; until then a land click opens the province, as before.
+  let countyData = null;
+  const countyRec = (k) => (countyData ? countyRecord(countyData, k) : null);
+  // A district that is a map city on its own (most GBA partidos) opens as that city, which has more data.
+  const cityOfCounty = (rec) => {
+    const c = cityById.get(rec.geoid);
+    return c && (c.counties || []).length === 1 ? c : null;
+  };
+  function selectCounty(k, { fly = true } = {}) {
+    const rec = countyRec(k);
+    if (!rec) return clearSelection();
+    const asCity = cityOfCounty(rec);
+    if (asCity) return selectCity(asCity, { fly });
+    closePlacePicker();
     state.selectedCity = null;
     state.selectedState = null;
+    state.selectedCounty = k;
+    openCountyPanel(rec, panelCtx());
+    if (fly && rec.cell != null) focusCity({ cell: rec.cell });
+    announce(`${t("a11y.selected", { name: rec.name })}.`);
+    afterSelect();
+  }
+  // Every place on hex `cell`: its cities (not only the first) and the districts that sit on it, without repeats.
+  function placesAt(cell) {
+    const out = [], seen = new Set();
+    const add = (key, item) => { if (!seen.has(key)) { seen.add(key); out.push(item); } };
+    const stateLabel = (abbr) => states?.[w.raw.states.findIndex((s) => s.abbr === abbr)]?.name || abbr;
+    for (const c of cities) if (c.cell === cell) add(`c${c.id}`, { label: c.name, sub: `${t("panel.city")} · ${c.full || ""}`, population: c.population, pick: () => selectCity(c, { fly: false }) });
+    if (countyData) {
+      const ks = new Set();
+      if (w.raw.county?.[cell] >= 0) ks.add(w.raw.county[cell]);
+      countyData.rows.forEach((r, k) => { if (r[countyData.columns.indexOf("cell")] === cell) ks.add(k); });
+      for (const k of ks) {
+        const rec = countyRec(k);
+        if (!rec) continue;
+        const asCity = cityOfCounty(rec);
+        if (asCity) add(`c${asCity.id}`, { label: asCity.name, sub: `${t("panel.city")} · ${asCity.full || ""}`, population: asCity.population, pick: () => selectCity(asCity, { fly: false }) });
+        else add(`k${k}`, { label: rec.name, sub: `${countyKind(rec)} · ${stateLabel(rec.state)}`, population: rec.population, pick: () => selectCounty(k, { fly: false }) });
+      }
+    }
+    return out.sort((a, b) => (b.population || 0) - (a.population || 0));
+  }
+
+  function clearSelection() {
+    closePlacePicker();
+    const had = state.selectedCity || state.selectedState != null || state.selectedCounty != null;
+    state.selectedCity = null;
+    state.selectedState = null;
+    state.selectedCounty = null;
     app.panels.close();
     if (had) announce(t("a11y.closed"));
     afterSelect();
@@ -600,12 +656,12 @@ async function main() {
     describeCanvas();
     requestDraw();
     url.schedule();
-    const sig = state.selectedCity ? `c${state.selectedCity.id}` : state.selectedState != null ? `s${state.selectedState}` : "";
+    const sig = state.selectedCity ? `c${state.selectedCity.id}` : state.selectedState != null ? `s${state.selectedState}` : state.selectedCounty != null ? `k${state.selectedCounty}` : "";
     if (sig !== lastSelSig) {
       lastSelSig = sig;
       events.emit("select", state.selectedCity ? { kind: "city", city: state.selectedCity }
         : state.selectedState != null ? { kind: "state", index: state.selectedState, state: states?.[state.selectedState] ?? null, info: w.raw.states[state.selectedState] }
-          : null);
+          : state.selectedCounty != null ? { kind: "county", index: state.selectedCounty, county: countyRec(state.selectedCounty) } : null);
     }
   }
 
@@ -651,7 +707,12 @@ async function main() {
         if (city !== state.selectedCity) selectCity(city, { fly: !p.at });
       } else if (sIdx >= 0) {
         if (sIdx !== state.selectedState) selectState(sIdx, { fly: !p.at });
-      } else if (state.selectedCity || state.selectedState != null) clearSelection();
+      } else if (state.selectedCity || state.selectedState != null) {
+        // A #dept= link is applied just after this by the registered handler. Clearing here would flash the
+        // province or home view first; the handler's set(null) still closes a district when the key is gone.
+        if (state.selectedCounty == null) clearSelection();
+        else { state.selectedCity = null; state.selectedState = null; }
+      }
       if (p.at) {
         const [x, y, z] = p.at;
         const s = cam.clampScale(fitScale() * 2 ** z);
@@ -690,7 +751,44 @@ async function main() {
     states: w.raw.states.map((s, i) => ({ name: states?.[i]?.name || s.name, abbr: s.abbr, population: states?.[i]?.population })),
     onPick(r) {
       if (r.kind === "city") selectCity(r.city, { fly: true });
+      else if (r.kind === "county") selectCounty(r.index, { fly: true });
       else selectState(r.index, { fly: true });
+    },
+  });
+  // Districts join the search (and land clicks) once counties.json is in. A #dept= link waits for it too.
+  // loadData is declared later (extension API); kickCounties() runs as soon as that exists.
+  let pendingDept = null;
+  let resolveCounties;
+  const countiesReady = new Promise((r) => { resolveCounties = r; });
+  function ingestCounties(d) {
+    try {
+      if (d?.rows) {
+        countyData = d;
+        const col = Object.fromEntries(d.columns.map((c, j) => [c, j]));
+        const stateLabel = (abbr) => states?.[w.raw.states.findIndex((s) => s.abbr === abbr)]?.name || abbr;
+        const list = [];
+        d.rows.forEach((r, k) => {
+          const rec = countyRecord(d, k);
+          if (cityOfCounty(rec)) return; // already in the search as a city
+          list.push({ index: k, name: r[col.name], sub: `${countyKind(rec)} · ${stateLabel(r[col.state])}`, population: r[col.population] });
+        });
+        search.addCounties(list);
+        if (pendingDept) { const g = pendingDept; pendingDept = null; selectDept(g); }
+      }
+    } finally {
+      resolveCounties();
+    }
+  }
+  function selectDept(geoid) {
+    if (!countyData) { pendingDept = geoid; return; }
+    const k = countyData.rows.findIndex((r) => r[0] === geoid);
+    if (k >= 0) selectCounty(k, { fly: true });
+  }
+  url.register("dept", {
+    get: () => (state.selectedCounty != null ? countyRec(state.selectedCounty)?.geoid ?? null : null),
+    set: (v) => {
+      if (v) { if (countyRec(state.selectedCounty)?.geoid !== v) selectDept(v); }
+      else if (state.selectedCounty != null) clearSelection();
     },
   });
 
@@ -1028,8 +1126,11 @@ async function main() {
     const cell = cellAt(mx, my);
     const banner = hitCity(mx, my);
     const lh = banner ? null : hitLayer(mx, my); // a layer's site wins over the city tile under it, not its banner
-    const city = banner || w.cityByCell.get(cell);
     const owner = cell >= 0 ? w.raw.owner[cell] : -1;
+    const here = cell >= 0 && owner >= 0 ? placesAt(cell) : [];
+    // cityByCell keeps only the first city on a shared hex. ev.city is the banner, or the only place when the
+    // hex has one, so City View can still open a lone city; several places go to the picker below, not ev.city.
+    const city = banner || (here.length === 1 ? w.cityByCell.get(cell) : null) || (here.length === 0 ? w.cityByCell.get(cell) : null);
     const resource = hitResource(mx, my);
     clearTimeout(pendingTap);
     pendingTap = setTimeout(() => {
@@ -1052,11 +1153,16 @@ async function main() {
       if (!modes.mode && layerClick()) return;
       if (events.emit("mapclick", ev)) return;
       if (modes.mode && layerClick()) return;
-      if (city) selectCity(city);
+      // A banner is an explicit pick. Otherwise the hex decides: one place opens directly, several get a picker,
+      // and land with no district data yet (counties.json still loading) opens the province.
+      if (banner) return selectCity(banner);
+      if (here.length === 1) here[0].pick();
+      else if (here.length > 1) openPlacePicker(here, mx, my);
+      else if (city) selectCity(city);
       else if (owner >= 0) {
         // On phones the bottom sheet would hide the state, so bring it into the visible part of the map.
         if (owner !== state.selectedState) selectState(owner, { fly: isMobile() });
-      } else if (state.selectedCity || state.selectedState != null) clearSelection();
+      } else if (state.selectedCity || state.selectedState != null || state.selectedCounty != null) clearSelection();
     }, DOUBLE_MS);
     // A click changes what is on screen (a panel, a mode, a flight), so drop the tooltip until the pointer moves again.
     hideTooltip();
@@ -1103,6 +1209,8 @@ async function main() {
 
   // Esc closes the topmost thing: help, search, share, a top-bar report, lens picker, Almanac, then the panel.
   function escape() {
+    if (placePickerOpen()) return closePlacePicker();
+    if (intro.isOpen) return intro.close();
     if (help.isOpen) return help.close();
     if (search.isOpen) return search.close();
     if (share.isOpen) return share.close();
@@ -1112,7 +1220,7 @@ async function main() {
     if (pedia.isOpen) return pedia.close();
     if (modes.escape()) return; // the active mode (e.g. the City view) goes before the panels
     if (events.emit("escape", {})) return;
-    if (state.selectedCity || state.selectedState != null) return clearSelection();
+    if (state.selectedCity || state.selectedState != null || state.selectedCounty != null) return clearSelection();
   }
 
   window.addEventListener("keydown", (e) => {
@@ -1165,6 +1273,8 @@ async function main() {
     }
     return dataLoads.get(name);
   }
+  // Counties are needed for search and for land clicks, so they start now, not with the other eager files.
+  loadData("counties").then(ingestCounties).catch((err) => { console.error("counties", err); resolveCounties(); }); // i18n-ignore
   function registerStaticLayer(l) {
     if (!l || !l.id || typeof l.draw !== "function") throw new Error("registerStaticLayer({id, z, draw(ctx, vp, w, o)})");
     const k = staticLayers.findIndex((x) => x.id === l.id);
@@ -1232,6 +1342,13 @@ async function main() {
       return idx >= 0 ? selectState(idx, { fly }) : clearSelection();
     },
     clearSelection,
+    selectCounty(ref, { fly = true } = {}) {
+      return countiesReady.then(() => {
+        const k = typeof ref === "number" ? ref : countyData?.rows.findIndex((r) => r[0] === ref || r[1] === ref) ?? -1;
+        return k >= 0 ? selectCounty(k, { fly }) : clearSelection();
+      });
+    },
+    placesAt: (cell) => placesAt(cell).map(({ label, sub, population }) => ({ label, sub, population })),
     setLens(ref) {
       const lens = ref == null ? null : typeof ref === "string" ? lensById.get(ref) || null : ref;
       if (lens !== state.lens) setLens(lens);
@@ -1257,9 +1374,9 @@ async function main() {
     hash: { register: url.register, update: url.schedule, soon: url.soon, flush: url.flush, value: url.value },
     // DOM hosts; panels can be replaced by an extension (e.g. the City view)
     ui,
-    panels: { city: openCityPanel, state: openStatePanel, close: closeCityPanel, element: panelEl },
+    panels: { city: openCityPanel, state: openStatePanel, county: openCountyPanel, close: closeCityPanel, element: panelEl },
     // the built-in modules, for poking at things from the console
-    search, share, help, lensDock: dock, reports, pedia, minimap, shareInfo, url, perf,
+    search, share, help, intro, lensDock: dock, reports, pedia, minimap, shareInfo, url, perf,
     stats() {
       const avg = (a) => (a.length ? a.reduce((p, q) => p + q, 0) / a.length : 0);
       return { staticAvg: avg(perf.static), staticLast: perf.static.at(-1), frameAvg: avg(perf.frame), frameLast: perf.frame.at(-1) };

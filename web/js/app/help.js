@@ -29,7 +29,7 @@ const ROWS = () => [
   ]],
 ];
 
-export function initHelp() {
+export function initHelp(opts = {}) {
   const modal = document.getElementById("help");
   if (!modal) return { open() {}, close() {}, get isOpen() { return false; } };
   const card = modal.querySelector(".help-card");
@@ -37,6 +37,13 @@ export function initHelp() {
   card.innerHTML = `
     <button class="icon-btn help-close" data-close aria-label="${t("help.close")}">${icon("close", "✕", { size: 13 })}</button>
     <h2 id="help-title">${icon("help", "?", { size: 22 })}<span>${t("help.title")}</span></h2>
+    <section class="help-about">
+      <h3>${t("help.about")}</h3>
+      <p>${t("help.about_p1")}</p>
+      <p>${t("help.about_p2")}</p>
+      <p>${t("help.about_p3")}</p>
+      <button type="button" class="btn" data-intro>${t("help.open_intro")}</button>
+    </section>
     <div class="help-cols">${ROWS().map(([title, rows]) => `
       <section><h3>${t(title)}</h3>${rows.map(([keys, what]) => `
         <div class="help-row"><span class="keys">${keys.map((k) => `<kbd>${K(k)}</kbd>`).join("")}</span><span>${t(what)}</span></div>`).join("")}
@@ -51,6 +58,10 @@ export function initHelp() {
   };
   modal.addEventListener("click", (e) => {
     if (e.target === modal || e.target.closest("[data-close]")) close();
+    else if (e.target.closest("[data-intro]")) {
+      close();
+      opts.onIntro?.();
+    }
   });
   modal.addEventListener("keydown", (e) => {
     if (e.key !== "Tab") return;
