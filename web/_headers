@@ -7,11 +7,14 @@
   X-Frame-Options: SAMEORIGIN
 
 # index.html carries the versions of every js/, css/ and data/ URL (pipeline/stamp.py), so it must never be stale.
+# Content-Type is set explicitly: nosniff plus a missing MIME type would serve HTML/JS/CSS as plain text.
 /index.html
   Cache-Control: no-cache
+  Content-Type: text/html; charset=utf-8
 
 /
   Cache-Control: no-cache
+  Content-Type: text/html; charset=utf-8
 
 # js/, css/ and data/ are requested with ?v=<content hash>, so a new deploy always means new URLs.
 /data/*
@@ -19,6 +22,8 @@
 
 /js/*
   Cache-Control: public, max-age=86400
+  Content-Type: text/javascript; charset=utf-8
 
 /css/*
   Cache-Control: public, max-age=86400
+  Content-Type: text/css; charset=utf-8
